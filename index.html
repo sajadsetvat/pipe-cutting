@@ -163,6 +163,12 @@
       flex-direction: column;
       position: relative;
       box-shadow: 0 0 35px rgba(15, 23, 42, 0.15);
+      transition: max-width 0.25s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    @media (min-width: 720px) {
+      .app-shell.wide-invoice-view {
+        max-width: 860px;
+      }
     }
 
     body, .app-shell, .card, .input, .btn, .segmented-control, .segment-btn, .modal-sheet, .stat-tile, .pattern-card, .table-container, .sticky-bottom-bar {
@@ -434,7 +440,7 @@
       border-radius: var(--radius-md);
       padding: 4px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
       position: relative;
     }
@@ -442,18 +448,30 @@
     .segment-btn {
       border: none;
       background: transparent;
-      padding: 10px 8px;
+      padding: 9px 4px;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (max-width: 390px) {
+      .segment-btn {
+        font-size: 11px;
+        padding: 8px 2px;
+        gap: 3px;
+      }
+      .segment-btn .svg-icon {
+        width: 1.05em;
+        height: 1.05em;
+      }
     }
 
     .segment-btn.active {
@@ -1661,12 +1679,12 @@
       }
     }
 
-    /* Invoicing & Sales Card Styles */
+    /* Invoicing & Sales Card Styles (Professional Manual Invoice Builder) */
     .invoice-card {
       background: var(--card);
       border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-top: 18px;
+      padding: 18px;
+      margin-top: 14px;
       margin-bottom: 16px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
@@ -1676,33 +1694,361 @@
       border-color: #1e2c47;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
-    .invoice-card .card-title {
-      color: var(--text);
-      font-weight: 800;
-      font-size: 15px;
+    .inv-header-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
       padding-bottom: 12px;
       margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
     }
-    html[data-theme="dark"] .invoice-card .card-title {
+    html[data-theme="dark"] .inv-header-bar {
       border-color: #1e2c47;
     }
-    .badge-offline {
-      font-size: 11px;
-      background: rgba(16, 185, 129, 0.1);
-      color: #059669;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-weight: 700;
+    .inv-header-title {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    html[data-theme="dark"] .badge-offline {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.3);
+    .inv-header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .currency-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    html[data-theme="dark"] .currency-toggle {
+      background: #090e1a;
+      border: 1px solid #1e2c47;
+    }
+    .currency-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .currency-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    html[data-theme="dark"] .currency-btn.active {
+      background: #1e293b;
+      color: #38bdf8;
+    }
+    .inv-new-btn {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .inv-new-btn:active {
+      transform: scale(0.96);
+    }
+
+    .inv-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 440px) {
+      .inv-meta-grid {
+        gap: 8px 10px;
+      }
+      .inv-meta-grid .input {
+        font-size: 13.5px;
+        padding: 0 9px;
+      }
+    }
+
+    /* Manual Line Items Table matching professional invoice screenshot */
+    .inv-table-wrap {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+      margin-bottom: 10px;
+    }
+    html[data-theme="dark"] .inv-table-wrap {
+      background: #0b1322;
+      border-color: #1e2c47;
+    }
+    .inv-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+    .inv-items-table thead tr {
+      background: #154a86;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .inv-items-table thead tr {
+      background: #0f294a;
+    }
+    .inv-items-table th {
+      padding: 10px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .inv-items-table td {
+      padding: 8px 6px;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    html[data-theme="dark"] .inv-items-table td {
+      border-top-color: #1e2c47;
+    }
+    .inv-row-index {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .inv-cell-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 9px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .inv-cell-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2.5px var(--ring);
+    }
+    html[data-theme="dark"] .inv-cell-input {
+      background: #131d31;
+      border-color: #243554;
+      color: var(--text);
+    }
+    .inv-cell-input.num-center {
+      text-align: center;
+      font-weight: 600;
+      direction: ltr;
+    }
+    .inv-row-total-text {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .inv-mobile-label {
+      display: none;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      text-align: right;
+    }
+    .inv-del-row-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 7px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .inv-del-row-btn:hover {
+      background: #dc2626;
+    }
+    .inv-del-row-btn:active {
+      transform: scale(0.92);
+    }
+
+    .inv-mobile-row-tag {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .inv-items-table,
+      .inv-items-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .inv-items-table thead {
+        display: none;
+      }
+      .inv-item-row {
+        display: grid;
+        grid-template-columns: 32% minmax(0, 1fr);
+        gap: 10px 8px;
+        padding: 12px;
+        border-top: 1.5px solid var(--border);
+        align-items: end;
+      }
+      .inv-item-row:first-child {
+        border-top: none;
+      }
+      html[data-theme="dark"] .inv-item-row {
+        border-top-color: #1e2c47;
+      }
+      .inv-items-table td {
+        display: block;
+        padding: 0;
+        border: none !important;
+      }
+      .inv-td-idx {
+        grid-column: 1 / 2;
+        grid-row: 1;
+        text-align: right;
+        align-self: center;
+      }
+      .inv-mobile-row-tag {
+        display: inline;
+      }
+      .inv-td-idx .inv-row-index,
+      .inv-td-idx {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 4px;
+      }
+      .inv-td-idx-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--primary-light);
+        color: var(--primary);
+        border: 1px solid var(--primary-border);
+        border-radius: 7px;
+        padding: 3px 9px;
+        font-size: 11.5px;
+        font-weight: 800;
+      }
+      .inv-td-idx-badge .inv-row-index {
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .inv-td-del {
+        grid-column: 2 / 3;
+        grid-row: 1;
+        justify-self: end;
+        align-self: center;
+      }
+      .inv-td-desc {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+      .inv-td-qty {
+        grid-column: 1 / 2;
+        grid-row: 3;
+      }
+      .inv-td-price {
+        grid-column: 2 / 3;
+        grid-row: 3;
+      }
+      .inv-td-total {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        background: var(--bg);
+        padding: 8px 12px !important;
+        border-radius: 8px;
+        border: 1px solid var(--border) !important;
+        height: auto !important;
+      }
+      html[data-theme="dark"] .inv-td-total {
+        background: #0d1524;
+        border-color: #1e2c47 !important;
+      }
+      .inv-mobile-label {
+        display: block;
+      }
+      .inv-td-total .inv-mobile-label {
+        text-align: right;
+        margin-bottom: 0;
+        font-size: 11.5px;
+      }
+      .inv-sum-input {
+        width: 122px;
+        font-size: 13px;
+      }
+      .inv-row {
+        font-size: 12.5px;
+        gap: 6px;
+      }
+      .tax-quick-btn {
+        padding: 2px 6px;
+        font-size: 10.5px;
+      }
+    }
+
+    .inv-add-row-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+    .inv-add-row-btn {
+      background: #154a86;
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .inv-add-row-btn:hover {
+      background: #0d3460;
+    }
+    .inv-add-row-btn:active {
+      transform: scale(0.97);
+    }
+    @media (max-width: 500px) {
+      .inv-add-row-wrap {
+        justify-content: stretch;
+      }
+      .inv-add-row-btn {
+        width: 100%;
+        justify-content: center;
+      }
     }
 
     .invoice-summary-box {
@@ -1710,7 +2056,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 14px 16px;
-      margin: 16px 0;
+      margin: 12px 0;
     }
     html[data-theme="dark"] .invoice-summary-box {
       background: #090e1a;
@@ -1720,9 +2066,66 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      margin-bottom: 8px;
+      gap: 10px;
+      font-size: 13.5px;
+      margin-bottom: 10px;
       color: var(--text);
+    }
+    .inv-sum-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .inv-sum-input {
+      width: 150px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+    }
+    .inv-sum-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2.5px var(--ring);
+    }
+    html[data-theme="dark"] .inv-sum-input {
+      background: #131d31;
+      border-color: #243554;
+      color: var(--text);
+    }
+    .tax-quick-btn {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 7px;
+      min-width: 38px;
+      min-height: 30px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .tax-quick-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(21, 74, 134, 0.25);
+    }
+    html[data-theme="dark"] .tax-quick-btn.active {
+      background: var(--primary);
+      color: #0b1120;
+      border-color: var(--primary);
     }
     .inv-row-sub {
       font-size: 11.5px;
@@ -1732,11 +2135,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 10px;
+      padding-top: 12px;
       margin-top: 8px;
-      border-top: 1px dashed var(--border);
-      color: var(--text);
+      border-top: 1.5px solid var(--border);
+      color: var(--primary);
       font-weight: 800;
+      font-size: 15px;
     }
     html[data-theme="dark"] .inv-total-row {
       border-top-color: #1e2c47;
@@ -1744,11 +2148,11 @@
     .inv-total-amount {
       font-size: 20px;
       font-weight: 900;
-      color: #059669;
-      letter-spacing: -0.5px;
+      color: #154a86;
+      letter-spacing: -0.3px;
     }
     html[data-theme="dark"] .inv-total-amount {
-      color: #34d399;
+      color: #38bdf8;
     }
     .inv-words-box {
       margin-top: 10px;
@@ -1766,6 +2170,76 @@
     }
     .inv-words-box b {
       color: var(--text);
+    }
+
+    /* Cream / Yellow Bank Details Card matching screenshot */
+    .inv-bank-card {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+    }
+    html[data-theme="dark"] .inv-bank-card {
+      background: rgba(234, 179, 8, 0.1);
+      border-color: rgba(234, 179, 8, 0.35);
+    }
+    .inv-bank-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #854d0e;
+      margin-bottom: 10px;
+    }
+    html[data-theme="dark"] .inv-bank-head {
+      color: #fde047;
+    }
+    .inv-bank-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+    .inv-bank-grid .full-span {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 520px) {
+      .inv-bank-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .inv-bank-card label {
+      color: #713f12;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+    html[data-theme="dark"] .inv-bank-card label {
+      color: #fef08a;
+    }
+    .inv-bank-card .input {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: #facc15;
+      height: 38px;
+      font-size: 13px;
+    }
+    html[data-theme="dark"] .inv-bank-card .input {
+      background: rgba(15, 23, 42, 0.75);
+      border-color: rgba(234, 179, 8, 0.4);
+      color: var(--text);
+    }
+
+    .inv-signatures-preview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 6px;
+      padding: 10px 6px 4px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-top: 1px dashed var(--border);
     }
 
     .invoice-actions-grid {
@@ -1907,6 +2381,9 @@
       display: none;
     }
     @media print {
+      #invoiceSection {
+        display: none !important;
+      }
       body.printing-invoice {
         background: #ffffff !important;
         color: #000000 !important;
@@ -1915,8 +2392,8 @@
       body.printing-invoice #printableInvoiceArea {
         display: block !important;
         background: #ffffff !important;
-        padding: 24px !important;
-        max-width: 800px;
+        padding: 14px !important;
+        max-width: 820px;
         margin: 0 auto;
       }
       body.printing-invoice .app-shell,
@@ -1930,7 +2407,7 @@
 </head>
 <body>
 
-<div class="app-shell">
+<div class="app-shell" id="appShell">
   <!-- Top App Bar -->
   <header class="app-header">
     <div class="header-top">
@@ -1994,6 +2471,15 @@
           <rect x="8" y="13" width="8" height="8" rx="2"/>
         </svg>
         <span>تعداد قطعه دارم</span>
+      </button>
+      <button type="button" class="segment-btn" id="btnModeInvoice" onclick="openInvoiceTab()">
+        <svg class="svg-icon" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>فاکتور فروش</span>
       </button>
     </div>
   </div>
@@ -2126,6 +2612,199 @@
         محاسبه هوشمند الگوی برش
       </button>
 
+    </div>
+
+    <!-- STANDALONE MANUAL INVOICE SECTION -->
+    <div id="invoiceSection" style="display:none;">
+      <div id="invoiceSectionMount">
+        <div class="invoice-card" id="invoiceCard">
+          <div class="inv-header-bar">
+            <div class="inv-header-title">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>فاکتور فروش</span>
+            </div>
+            <div class="inv-header-controls">
+              <div class="currency-toggle" role="group" aria-label="واحد پول فاکتور">
+                <button type="button" class="currency-btn active" id="btnCurrRial" onclick="setInvoiceCurrency('ریال')">ریال</button>
+                <button type="button" class="currency-btn" id="btnCurrToman" onclick="setInvoiceCurrency('تومان')">تومان</button>
+              </div>
+              <button type="button" class="inv-new-btn" onclick="resetInvoiceForm(true)" title="شروع فاکتور جدید">
+                <svg class="svg-icon sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                فاکتور جدید
+              </button>
+            </div>
+          </div>
+
+          <!-- Header Meta Fields (Matches Screenshot Grid) -->
+          <div class="inv-meta-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label for="invNumber">شماره فاکتور</label>
+              <input id="invNumber" class="input" type="text" inputmode="numeric" dir="ltr" style="text-align:right;font-weight:700;" value="1000" oninput="onInvoiceFieldChange()">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="invDate">تاریخ</label>
+              <input id="invDate" class="input" type="text" value="" placeholder="مثال: ۱۴۰۵/۰۹/۰۷" oninput="onInvoiceFieldChange()">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="invIssuerName">صادرکننده</label>
+              <input id="invIssuerName" class="input" type="text" value="" placeholder="اسم و فامیل صادرکننده..." oninput="onIssuerOrBankChange()">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="invCustomerName">خریدار</label>
+              <input id="invCustomerName" class="input" type="text" value="" placeholder="اسم و فامیل خریدار..." oninput="onInvoiceFieldChange()">
+            </div>
+          </div>
+
+          <div class="inv-meta-grid" style="margin-bottom:14px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="invCustomerPhone">شماره تماس خریدار (اختیاری)</label>
+              <input id="invCustomerPhone" class="input" type="tel" inputmode="tel" dir="ltr" style="text-align:right;" placeholder="۰۹..." oninput="onInvoiceFieldChange()">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="invNotes">توضیحات / شرایط (اختیاری)</label>
+              <input id="invNotes" class="input" type="text" placeholder="نحوه پرداخت، آدرس یا توضیحات..." oninput="onInvoiceFieldChange()">
+            </div>
+          </div>
+
+          <!-- Optional Autocomplete Datalist for Manual Rows -->
+          <datalist id="invoiceItemSuggestions">
+            <option value="لوله مبلی">
+            <option value="لوله گالوانیزه">
+            <option value="اجرت خم">
+            <option value="استند طرح ۱۸۰ درجه">
+            <option value="استند طرح ساده">
+            <option value="جوشکاری و مونتاژ">
+            <option value="کرایه حمل">
+          </datalist>
+
+          <!-- Dynamic Manual Line Items Table -->
+          <div class="inv-table-wrap">
+            <table class="inv-items-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">#</th>
+                  <th>شرح کالا / خدمات</th>
+                  <th style="width:86px;">تعداد</th>
+                  <th style="width:144px;">قیمت واحد (<span class="inv-curr-label">ریال</span>)</th>
+                  <th style="width:132px;">جمع (<span class="inv-curr-label">ریال</span>)</th>
+                  <th style="width:46px;"></th>
+                </tr>
+              </thead>
+              <tbody id="invItemsTbody">
+                <!-- Dynamic rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="inv-add-row-wrap">
+            <button type="button" class="inv-add-row-btn" onclick="addInvoiceRow()">
+              <svg class="svg-icon sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              افزودن ردیف
+            </button>
+          </div>
+
+          <!-- Financial Summary Box -->
+          <div class="invoice-summary-box">
+            <div class="inv-row">
+              <span>جمع کل:</span>
+              <b id="invSubtotalDisplay" style="font-size:15px;">۰</b>
+            </div>
+            <div class="inv-row">
+              <label for="invDiscount" style="margin:0;color:var(--text);font-size:13px;font-weight:500;display:flex;align-items:center;gap:5px;">
+                <svg class="svg-icon sm" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                <span>تخفیف (<span class="inv-curr-label">ریال</span>):</span>
+              </label>
+              <div class="inv-sum-input-wrap">
+                <input id="invDiscount" class="inv-sum-input" type="text" inputmode="numeric" placeholder="0" onfocus="unformatMoneyInput(this)" onblur="formatMoneyInputOnBlur(this)" oninput="handleMoneyFieldInput(this)">
+              </div>
+            </div>
+            <div class="inv-row">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <label for="invTax" style="margin:0;color:var(--text);font-size:13px;font-weight:500;display:flex;align-items:center;gap:5px;">
+                  <svg class="svg-icon sm" viewBox="0 0 24 24" style="color:var(--primary);"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                  <span>مالیات / عوارض (<span class="inv-curr-label">ریال</span>):</span>
+                </label>
+                <div style="display:inline-flex;gap:4px;">
+                  <button type="button" class="tax-quick-btn" id="btnTax9" onclick="applyTaxPercent(9)" title="محاسبه ۹٪ ارزش افزوده">۹٪</button>
+                  <button type="button" class="tax-quick-btn" id="btnTax10" onclick="applyTaxPercent(10)" title="محاسبه ۱۰٪ ارزش افزوده">۱۰٪</button>
+                </div>
+              </div>
+              <div class="inv-sum-input-wrap">
+                <input id="invTax" class="inv-sum-input" type="text" inputmode="numeric" placeholder="0" onfocus="unformatMoneyInput(this)" onblur="formatMoneyInputOnBlur(this)" oninput="handleManualTaxInput(this)">
+              </div>
+            </div>
+            <div class="inv-total-row">
+              <span>مبلغ قابل پرداخت:</span>
+              <span class="inv-total-amount"><span id="invGrandTotalDisplay">۰</span> <small class="inv-curr-label" style="font-size:12px;font-weight:700;">ریال</small></span>
+            </div>
+            <div class="inv-words-box">
+              <b>مبلغ به حروف:</b> <span id="invGrandTotalWords">صفر ریال</span>
+            </div>
+          </div>
+
+          <!-- Bank / Account Details Card (Cream/Yellow matching screenshot) -->
+          <div class="inv-bank-card">
+            <div class="inv-bank-head">
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <svg class="svg-icon sm" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                  <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M9 10v11M15 10v11M20 10v11"/>
+                </svg>
+                مشخصات حساب جهت واریز (درج در فاکتور)
+              </span>
+              <span style="font-size:10.5px;opacity:0.85;">ذخیره خودکار</span>
+            </div>
+            <div class="inv-bank-grid">
+              <div class="full-span">
+                <label for="invBankShaba" style="display:flex;align-items:center;gap:4px;">
+                  <svg class="svg-icon sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                  <span>شماره شبا:</span>
+                </label>
+                <input id="invBankShaba" class="input" type="text" dir="ltr" style="text-align:left;" placeholder="IR070600000000100359776514" oninput="onIssuerOrBankChange()">
+              </div>
+              <div>
+                <label for="invBankCard" style="display:flex;align-items:center;gap:4px;">
+                  <svg class="svg-icon sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 15h4"/></svg>
+                  <span>شماره کارت:</span>
+                </label>
+                <input id="invBankCard" class="input" type="text" inputmode="numeric" dir="ltr" style="text-align:left;" placeholder="6063731269333218" oninput="onIssuerOrBankChange()">
+              </div>
+              <div>
+                <label for="invBankOwner" style="display:flex;align-items:center;gap:4px;">
+                  <svg class="svg-icon sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>نام صاحب حساب:</span>
+                </label>
+                <input id="invBankOwner" class="input" type="text" placeholder="نام و نام خانوادگی صاحب حساب" oninput="onIssuerOrBankChange()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Signatures Preview matching screenshot -->
+          <div class="inv-signatures-preview">
+            <div id="invSellerSigPreview">مهر و امضاء فروشنده</div>
+            <div>امضاء خریدار</div>
+          </div>
+
+          <!-- Action Buttons for Invoice -->
+          <div class="invoice-actions-grid">
+            <button type="button" class="btn btn-success" onclick="saveCurrentInvoice()">
+              <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>ذخیره در بایگانی</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="printInvoice()">
+              <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>چاپ فاکتور رسمی</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="generateAndShowInvoiceImage()">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>تصویر فاکتور</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="copyInvoiceText()">
+              <svg class="svg-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>کپی متن فاکتور</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- RESULT REPORT SECTION -->
@@ -2446,10 +3125,8 @@ function gregorianToJalali(gy, gm, gd) {
   return toFa(`${jy}/${pad(jm)}/${pad(jd)}`);
 }
 
-// Initialize Persian Date dynamically to today's date
-function initPersianDate() {
-  const dateInput = document.getElementById('projectDate');
-  if (!dateInput) return;
+// Shared helper returning today's Jalali date string
+function getTodayPersianDate() {
   try {
     const now = new Date();
     const formatter = new Intl.DateTimeFormat('fa-IR', {
@@ -2457,11 +3134,18 @@ function initPersianDate() {
       month: '2-digit',
       day: '2-digit'
     });
-    dateInput.value = formatter.format(now);
+    return formatter.format(now);
   } catch (e) {
     const now = new Date();
-    dateInput.value = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    return gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }
+}
+
+// Initialize Persian Date dynamically to today's date
+function initPersianDate() {
+  const todayStr = getTodayPersianDate();
+  const dateInput = document.getElementById('projectDate');
+  if (dateInput) dateInput.value = todayStr;
 }
 
 // Format numbers
@@ -2587,13 +3271,64 @@ function clearAllParts() {
   }
 }
 
+let activeWorkspaceTab = 'branches'; // 'branches' | 'pieces' | 'invoice'
+
+function updateWorkspaceTabsUI() {
+  const isInv = (activeWorkspaceTab === 'invoice');
+  const shell = document.getElementById('appShell');
+  if (shell) shell.classList.toggle('wide-invoice-view', isInv);
+
+  const btnB = document.getElementById('btnModeBranches');
+  const btnP = document.getElementById('btnModePieces');
+  const btnI = document.getElementById('btnModeInvoice');
+  if (btnB) btnB.classList.toggle('active', !isInv && currentMode === 'branches');
+  if (btnP) btnP.classList.toggle('active', !isInv && currentMode === 'pieces');
+  if (btnI) btnI.classList.toggle('active', isInv);
+}
+
+function openInvoiceTab() {
+  activeWorkspaceTab = 'invoice';
+  updateWorkspaceTabsUI();
+
+  document.getElementById('inputSection').style.display = 'none';
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('resultBottomBar').style.display = 'none';
+  document.getElementById('invoiceSection').style.display = 'block';
+
+  mountInvoiceCard('invoiceSectionMount');
+
+  const title = document.getElementById('headerTitle');
+  if (title) title.textContent = 'صدور فاکتور فروش';
+  const sub = document.getElementById('headerSubtitle');
+  if (sub) sub.textContent = 'فاکتور دستی، رسمی و بایگانی دائمی بدون نیاز به اینترنت';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 // Mode Switcher
 function setMode(mode, skipConfirm = false) {
-  if (mode === currentMode) return;
+  const wasInvoiceTab = (activeWorkspaceTab === 'invoice');
+  activeWorkspaceTab = mode;
+
+  // Ensure calculator views are visible when choosing branches or pieces
+  document.getElementById('invoiceSection').style.display = 'none';
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('resultBottomBar').style.display = 'none';
+  document.getElementById('inputSection').style.display = 'block';
+  mountInvoiceCard('invoiceSectionMount');
+
+  const title = document.getElementById('headerTitle');
+  if (title) title.textContent = 'محاسبه‌گر برش لوله';
+  const sub = document.getElementById('headerSubtitle');
+  if (sub) sub.textContent = 'بهینه‌ساز شاخه‌های ۶ متری و حداقل ضایعات';
+
+  if (mode === currentMode && !wasInvoiceTab) {
+    updateWorkspaceTabsUI();
+    return;
+  }
 
   currentMode = mode;
-  document.getElementById('btnModeBranches').classList.toggle('active', mode === 'branches');
-  document.getElementById('btnModePieces').classList.toggle('active', mode === 'pieces');
+  updateWorkspaceTabsUI();
 
   const branchField = document.getElementById('branchCountField');
   branchField.style.display = (mode === 'branches') ? 'block' : 'none';
@@ -2628,6 +3363,13 @@ function loadDefaultParts(mode) {
 }
 
 function resetToDefaults() {
+  if (activeWorkspaceTab === 'invoice') {
+    if (confirm('آیا مایل به پاک‌کردن فاکتور فعلی و شروع فاکتور جدید هستید؟')) {
+      resetInvoiceForm(true);
+      showToast('فرم فاکتور جدید آماده شد.');
+    }
+    return;
+  }
   if (confirm('آیا مایل به پاک‌کردن فرم و شروع سفارش جدید هستید؟')) {
     localStorage.removeItem('pipe_cut_saved_state');
     document.getElementById('projectName').value = '';
@@ -3042,6 +3784,9 @@ function runOptimization() {
 }
 
 function renderReport(data) {
+  // Detach reusable #invoiceCard before overwriting #reportContainer innerHTML
+  mountInvoiceCard('invoiceSectionMount');
+
   const { outcome, projectName, projectDate, notes, stockLen, kerf, parts } = data;
   const { mode, result, bestN, maxBranches } = outcome;
   const container = document.getElementById('reportContainer');
@@ -3065,19 +3810,15 @@ function renderReport(data) {
   let totalPiecesCut = 0;
   let totalUsefulLen = 0;
   let totalWasteLen = 0;
-  let totalCutsCount = 0;
 
   patterns.forEach(item => {
     const patCount = item.count;
     totalWasteLen += item.pattern.waste * patCount;
-    let piecesInPat = 0;
     for (let i = 0; i < parts.length; i++) {
       const q = item.pattern.counts[i] || 0;
       totalPiecesCut += q * patCount;
       totalUsefulLen += q * patCount * parts[i].len;
-      piecesInPat += q;
     }
-    totalCutsCount += piecesInPat * patCount;
   });
 
   const totalRawLen = usedBranches * stockLen;
@@ -3317,136 +4058,8 @@ function renderReport(data) {
     `;
   }
 
-  // 8. Sales & Invoicing Card (بخش فروش و صدور صورتحساب مشتری)
-  const savedLastPrice = localStorage.getItem('pipe_cut_last_price') || '';
-  const savedLastWage = localStorage.getItem('pipe_cut_last_wage') || '';
-
-  html += `
-    <div class="invoice-card" id="invoiceCard">
-      <div class="card-title">
-        <span style="display:flex;align-items:center;gap:6px;">
-          ${ICONS.invoice}
-          صورتحساب و فاکتور فروش (مشتری)
-        </span>
-        <span class="badge-offline">
-          دیتابیس آفلاین
-        </span>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="invCustomerName">نام خریدار / مشتری</label>
-          <input id="invCustomerName" class="input" value="${projectName || ''}" placeholder="نام خریدار..." oninput="updateInvoiceTotals()">
-        </div>
-        <div class="field">
-          <label for="invCustomerPhone">شماره تماس مشتری</label>
-          <input id="invCustomerPhone" class="input" type="tel" inputmode="tel" placeholder="۰۹..." oninput="updateInvoiceTotals()">
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="invNumber">شماره فاکتور</label>
-          <input id="invNumber" class="input" value="${getSequentialInvoiceNo()}" oninput="updateInvoiceTotals()">
-        </div>
-        <div class="field">
-          <label for="invDate">تاریخ صدور</label>
-          <input id="invDate" class="input" value="${projectDate}" oninput="updateInvoiceTotals()">
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="invPricePerStock">قیمت هر شاخه لوله (تومان)</label>
-          <div class="input-wrap">
-            <input id="invPricePerStock" class="input has-unit" type="text" inputmode="numeric" value="${savedLastPrice ? formatWithCommas(savedLastPrice) : ''}" placeholder="مثال: ۶۵۰,۰۰۰" oninput="handleTomanInput(this)">
-            <span class="unit-badge">تومان</span>
-          </div>
-        </div>
-        <div class="field">
-          <label for="invWagePerCut">اجرت هر برش اره (تومان)</label>
-          <div class="input-wrap">
-            <input id="invWagePerCut" class="input has-unit" type="text" inputmode="numeric" value="${savedLastWage ? formatWithCommas(savedLastWage) : ''}" placeholder="مثال: ۵,۰۰۰" oninput="handleTomanInput(this)">
-            <span class="unit-badge">تومان</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="invTotalCuts">تعداد کل برش‌ها</label>
-          <div class="input-wrap">
-            <input id="invTotalCuts" class="input has-unit" type="text" inputmode="numeric" value="${totalCutsCount.toLocaleString('fa-IR')}" oninput="handleTomanInput(this)">
-            <span class="unit-badge">برش</span>
-          </div>
-        </div>
-        <div class="field">
-          <label for="invDiscount">مبلغ تخفیف (تومان)</label>
-          <div class="input-wrap">
-            <input id="invDiscount" class="input has-unit" type="text" inputmode="numeric" placeholder="۰" oninput="handleTomanInput(this)">
-            <span class="unit-badge">تومان</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="invExtraNotes">شرح خدمات جانبی (اختیاری)</label>
-          <input id="invExtraNotes" class="input" placeholder="مثال: بسته‌بندی، سوراخکاری، حمل..." oninput="updateInvoiceTotals()">
-        </div>
-        <div class="field">
-          <label for="invExtraFees">هزینه خدمات جانبی (تومان)</label>
-          <div class="input-wrap">
-            <input id="invExtraFees" class="input has-unit" type="text" inputmode="numeric" placeholder="۰" oninput="handleTomanInput(this)">
-            <span class="unit-badge">تومان</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Financial Summary Box -->
-      <div class="invoice-summary-box">
-        <div class="inv-row">
-          <span>هزینه شاخه‌های لوله (${usedBranches.toLocaleString('fa-IR')} شاخه):</span>
-          <b id="invSumPipes">۰ تومان</b>
-        </div>
-        <div class="inv-row">
-          <span>اجرت کل برشکاری:</span>
-          <b id="invSumCuts">۰ تومان</b>
-        </div>
-        <div class="inv-row" id="invRowExtras" style="display:none;">
-          <span>خدمات متفرقه و جانبی:</span>
-          <b id="invSumExtras">۰ تومان</b>
-        </div>
-        <div class="inv-row" id="invRowDiscount" style="display:none;color:var(--danger);">
-          <span>کسر تخفیف:</span>
-          <b id="invSumDiscount">۰ تومان</b>
-        </div>
-        <div class="inv-total-row">
-          <span>مبلغ کل قابل پرداخت:</span>
-          <span class="inv-total-amount" id="invGrandTotal">۰ تومان</span>
-        </div>
-        <div class="inv-words-box">
-          <b>مبلغ به حروف:</b> <span id="invGrandTotalWords">صفر تومان</span>
-        </div>
-      </div>
-
-      <!-- Action Buttons for Invoice -->
-      <div class="invoice-actions-grid">
-        <button type="button" class="btn btn-success" onclick="saveCurrentInvoice()">
-          ${ICONS.check} <span>ذخیره در بایگانی</span>
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="printInvoice()">
-          ${ICONS.print} <span>چاپ فاکتور رسمی</span>
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="generateAndShowInvoiceImage()">
-          ${ICONS.camera} <span>تصویر فاکتور</span>
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="copyInvoiceText()">
-          ${ICONS.copy} <span>کپی متن فاکتور</span>
-        </button>
-      </div>
-    </div>
-  `;
+  // 8. Sales & Invoicing Mount (Mounted cleanly from single reusable #invoiceCard)
+  html += `<div id="reportInvoiceMount"></div>`;
 
   // 9. Action Buttons Grid
   html += `
@@ -3461,12 +4074,15 @@ function renderReport(data) {
   `;
 
   container.innerHTML = html;
-  updateInvoiceTotals();
+  mountInvoiceCard('reportInvoiceMount', { customerNameHint: projectName });
   showResultsView();
 }
 
 function showResultsView(pushHistory = true) {
+  const shell = document.getElementById('appShell');
+  if (shell) shell.classList.remove('wide-invoice-view');
   document.getElementById('inputSection').style.display = 'none';
+  document.getElementById('invoiceSection').style.display = 'none';
   document.getElementById('modeNav').style.display = 'none';
   document.getElementById('resultSection').style.display = 'block';
   document.getElementById('resultBottomBar').style.display = 'block';
@@ -3494,10 +4110,14 @@ function backToEdit(popHistory = true) {
   closeImgModal();
   closeInstallGuide();
 
+  mountInvoiceCard('invoiceSectionMount');
   document.getElementById('resultSection').style.display = 'none';
   document.getElementById('resultBottomBar').style.display = 'none';
+  document.getElementById('invoiceSection').style.display = 'none';
   document.getElementById('inputSection').style.display = 'block';
   document.getElementById('modeNav').style.display = 'block';
+  activeWorkspaceTab = currentMode;
+  updateWorkspaceTabsUI();
 
   // Update Header
   const backBtn = document.getElementById('headerBackBtn');
@@ -4087,6 +4707,7 @@ if ('serviceWorker' in navigator) {
 function bootApp() {
   initPersianDate();
   loadSavedState();
+  initInvoiceModule();
   initTheme();
   enablePersistentStorage();
   updateArchiveBadge();
@@ -4102,9 +4723,57 @@ if (document.readyState === 'loading') {
 // 10. SALES, INVOICING & PERSISTENT ARCHIVE
 // ==========================================
 
-function numToPersianWords(num) {
+let invoiceCurrency = 'ریال';
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function toLatinDigits(str) {
+  return String(str || '')
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+
+function parseMoneyNum(val) {
+  if (typeof val === 'number') return Math.round(val) || 0;
+  if (!val) return 0;
+  const cleaned = toLatinDigits(val).replace(/[^\d]/g, '');
+  return parseInt(cleaned, 10) || 0;
+}
+
+function parseDecimalNum(val) {
+  if (typeof val === 'number') return val || 0;
+  if (!val) return 0;
+  const cleaned = toLatinDigits(val)
+    .replace(/[٫،,]/g, '.')
+    .replace(/[^\d.]/g, '');
+  const parts = cleaned.split('.');
+  const normalized = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+  const num = parseFloat(normalized);
+  return isNaN(num) ? 0 : num;
+}
+
+function formatMoneyFa(n) {
+  const num = Math.round(Number(n) || 0);
+  return num.toLocaleString('fa-IR');
+}
+
+function formatQtyFa(q) {
+  const num = Number(q) || 0;
+  if (Number.isInteger(num)) return num.toLocaleString('fa-IR');
+  return Number(num.toFixed(2)).toLocaleString('fa-IR');
+}
+
+function numToPersianWords(num, currency = invoiceCurrency) {
+  const unitLabel = currency || 'ریال';
   num = Math.floor(Math.abs(Number(num) || 0));
-  if (num === 0) return 'صفر تومان';
+  if (num === 0) return `صفر ${unitLabel}`;
 
   const yekan = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
   const dahgan = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
@@ -4146,33 +4815,213 @@ function numToPersianWords(num) {
     }
   }
 
-  return wordParts.join(' و ') + ' تومان';
+  return wordParts.join(' و ') + ' ' + unitLabel;
 }
 
-function parseToman(val) {
-  if (typeof val === 'number') return val;
-  if (!val) return 0;
-  const normalized = String(val)
-    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    .replace(/[^\d]/g, '');
-  return parseInt(normalized, 10) || 0;
+function unformatMoneyInput(input) {
+  if (!input) return;
+  const val = parseMoneyNum(input.value);
+  input.value = val > 0 ? String(val) : '';
 }
 
-function formatWithCommas(n) {
-  const val = parseToman(n);
-  if (!val) return '';
-  return val.toLocaleString('fa-IR');
-}
-
-function handleTomanInput(input) {
-  const val = parseToman(input.value);
-  if (val === 0 && input.value.trim() === '') {
+function formatMoneyInputOnBlur(input) {
+  if (!input) return;
+  const raw = input.value.trim();
+  if (!raw) {
     input.value = '';
-  } else {
-    input.value = val ? val.toLocaleString('fa-IR') : '';
+    return;
+  }
+  const val = parseMoneyNum(raw);
+  input.value = val.toLocaleString('fa-IR');
+}
+
+function handleMoneyFieldInput(input) {
+  updateInvoiceTotals();
+}
+
+function handleDecimalInput(input) {
+  updateInvoiceTotals();
+}
+
+function onInvoiceFieldChange() {
+  updateInvoiceTotals();
+}
+
+function onIssuerOrBankChange() {
+  try {
+    const issuerEl = document.getElementById('invIssuerName');
+    const shabaEl = document.getElementById('invBankShaba');
+    const cardEl = document.getElementById('invBankCard');
+    const ownerEl = document.getElementById('invBankOwner');
+
+    if (issuerEl) localStorage.setItem('pipe_cut_issuer_name', issuerEl.value);
+    if (shabaEl) localStorage.setItem('pipe_cut_bank_shaba', shabaEl.value);
+    if (cardEl) localStorage.setItem('pipe_cut_bank_card', cardEl.value);
+    if (ownerEl) localStorage.setItem('pipe_cut_bank_owner', ownerEl.value);
+  } catch (e) {}
+  updateInvoiceTotals();
+}
+
+function setInvoiceCurrency(curr, skipSave = false) {
+  invoiceCurrency = (curr === 'تومان') ? 'تومان' : 'ریال';
+  if (!skipSave) {
+    try { localStorage.setItem('pipe_cut_invoice_currency', invoiceCurrency); } catch (e) {}
+  }
+  const btnRial = document.getElementById('btnCurrRial');
+  const btnToman = document.getElementById('btnCurrToman');
+  if (btnRial) btnRial.classList.toggle('active', invoiceCurrency === 'ریال');
+  if (btnToman) btnToman.classList.toggle('active', invoiceCurrency === 'تومان');
+
+  document.querySelectorAll('.inv-curr-label').forEach(el => {
+    el.textContent = invoiceCurrency;
+  });
+
+  updateInvoiceTotals();
+}
+
+function mountInvoiceCard(targetMountId, options = {}) {
+  const card = document.getElementById('invoiceCard');
+  const target = document.getElementById(targetMountId);
+  if (!card || !target) return;
+  if (card.parentElement !== target) {
+    target.appendChild(card);
+  }
+  if (options.customerNameHint) {
+    const custEl = document.getElementById('invCustomerName');
+    if (custEl && !custEl.value.trim()) {
+      custEl.value = options.customerNameHint;
+    }
   }
   updateInvoiceTotals();
+}
+
+function addInvoiceRow(desc = '', qty = '', unitPrice = '', skipUpdate = false) {
+  const tbody = document.getElementById('invItemsTbody');
+  if (!tbody) return;
+
+  const tr = document.createElement('tr');
+  tr.className = 'inv-item-row';
+
+  const priceDisplay = (unitPrice !== '' && unitPrice !== null && unitPrice !== undefined && Number(unitPrice) > 0)
+    ? formatMoneyFa(unitPrice)
+    : (unitPrice === 0 || unitPrice === '0' ? '0' : '');
+
+  tr.innerHTML = `
+    <td class="inv-td-idx">
+      <span class="inv-td-idx-badge">
+        <span class="inv-mobile-row-tag">ردیف</span>
+        <span class="inv-row-index">۱</span>
+      </span>
+    </td>
+    <td class="inv-td-desc">
+      <span class="inv-mobile-label">شرح کالا / خدمات</span>
+      <input class="inv-cell-input inv-desc" list="invoiceItemSuggestions" value="${escHtml(desc)}" placeholder="مثلاً: لوله، اجرت خم، استند..." oninput="onInvoiceFieldChange()">
+    </td>
+    <td class="inv-td-qty">
+      <span class="inv-mobile-label">تعداد</span>
+      <input class="inv-cell-input num-center inv-qty" type="text" inputmode="decimal" value="${escHtml(qty)}" placeholder="0" oninput="handleDecimalInput(this)">
+    </td>
+    <td class="inv-td-price">
+      <span class="inv-mobile-label">قیمت واحد (<span class="inv-curr-label">${invoiceCurrency}</span>)</span>
+      <input class="inv-cell-input num-center inv-price" type="text" inputmode="numeric" value="${escHtml(priceDisplay)}" placeholder="0" onfocus="unformatMoneyInput(this)" onblur="formatMoneyInputOnBlur(this)" oninput="handleMoneyFieldInput(this)">
+    </td>
+    <td class="inv-td-total">
+      <span class="inv-mobile-label">جمع ردیف (<span class="inv-curr-label">${invoiceCurrency}</span>)</span>
+      <span class="inv-row-total-text">۰</span>
+    </td>
+    <td class="inv-td-del">
+      <button type="button" class="inv-del-row-btn" onclick="removeInvoiceRow(this)" title="حذف ردیف">${ICONS.trash}</button>
+    </td>
+  `;
+
+  tbody.appendChild(tr);
+  renumberInvoiceRows();
+  if (!skipUpdate) updateInvoiceTotals();
+}
+
+function removeInvoiceRow(btn) {
+  const row = btn.closest('tr');
+  if (!row) return;
+  const tbody = document.getElementById('invItemsTbody');
+  row.remove();
+  if (tbody && tbody.children.length === 0) {
+    addInvoiceRow('', '', '', true);
+  }
+  renumberInvoiceRows();
+  updateInvoiceTotals();
+}
+
+function renumberInvoiceRows() {
+  const rows = document.querySelectorAll('#invItemsTbody .inv-item-row');
+  rows.forEach((tr, idx) => {
+    const badge = tr.querySelector('.inv-row-index');
+    if (badge) badge.textContent = (idx + 1).toLocaleString('fa-IR');
+  });
+}
+
+let activeTaxPercent = null;
+
+function updateTaxQuickButtonsUI() {
+  const b9 = document.getElementById('btnTax9');
+  const b10 = document.getElementById('btnTax10');
+  if (b9) b9.classList.toggle('active', activeTaxPercent === 9);
+  if (b10) b10.classList.toggle('active', activeTaxPercent === 10);
+}
+
+function handleManualTaxInput(input) {
+  activeTaxPercent = null;
+  updateTaxQuickButtonsUI();
+  updateInvoiceTotals();
+}
+
+function applyTaxPercent(pct) {
+  const taxInput = document.getElementById('invTax');
+  if (activeTaxPercent === pct) {
+    // Toggle off
+    activeTaxPercent = null;
+    if (taxInput) taxInput.value = '';
+    updateTaxQuickButtonsUI();
+    updateInvoiceTotals();
+    showToast(`محاسبه خودکار مالیات ${pct.toLocaleString('fa-IR')}٪ خاموش شد`);
+    return;
+  }
+
+  activeTaxPercent = pct;
+  updateTaxQuickButtonsUI();
+  updateInvoiceTotals();
+
+  const rowsData = readInvoiceRowsFromDOM();
+  const subtotal = rowsData.reduce((acc, r) => acc + r.total, 0);
+  if (subtotal <= 0) {
+    showToast(`مالیات ${pct.toLocaleString('fa-IR')}٪ فعال شد (پس از ثبت مبلغ اقلام خودکار محاسبه می‌شود)`);
+  } else {
+    showToast(`مالیات ${pct.toLocaleString('fa-IR')}٪ محاسبه و اعمال شد ✅`);
+  }
+}
+
+function readInvoiceRowsFromDOM() {
+  const items = [];
+  const rows = document.querySelectorAll('#invItemsTbody .inv-item-row');
+  rows.forEach(tr => {
+    const desc = (tr.querySelector('.inv-desc')?.value || '').trim();
+    const qtyRaw = tr.querySelector('.inv-qty')?.value || '';
+    const priceRaw = tr.querySelector('.inv-price')?.value || '';
+    const qty = parseDecimalNum(qtyRaw);
+    const unitPrice = parseMoneyNum(priceRaw);
+    const lineTotal = Math.round(qty * unitPrice);
+
+    const totalEl = tr.querySelector('.inv-row-total-text');
+    if (totalEl) totalEl.textContent = formatMoneyFa(lineTotal);
+
+    items.push({
+      desc,
+      qty,
+      qtyRaw: qtyRaw.trim(),
+      unitPrice,
+      total: lineTotal
+    });
+  });
+  return items;
 }
 
 function getSavedInvoices() {
@@ -4208,9 +5057,16 @@ function updateArchiveBadge() {
 function getSequentialInvoiceNo() {
   try {
     const list = getSavedInvoices();
-    return (list.length + 1).toString().padStart(3, '0');
-  } catch(e) {
-    return '001';
+    let maxNo = 999;
+    list.forEach(item => {
+      const n = parseInt(toLatinDigits(String(item.invoiceNo || '')).replace(/[^\d]/g, ''), 10);
+      if (!isNaN(n) && n >= 1000 && n > maxNo) {
+        maxNo = n;
+      }
+    });
+    return String(maxNo + 1);
+  } catch (e) {
+    return '1000';
   }
 }
 
@@ -4220,126 +5076,323 @@ function enablePersistentStorage() {
   }
 }
 
-function getCurrentInvoiceObject() {
-  if (!currentOptimResult) return null;
-  const { outcome, projectName, projectDate, notes, stockLen, kerf, parts } = currentOptimResult;
-  const { mode, result, bestN, maxBranches } = outcome;
-  const usedBranches = result.bars;
-  const patterns = consolidateAndSortSolution(result.solution);
-  result.solution = patterns;
+function loadPersistentIssuerAndBank() {
+  try {
+    const savedIssuer = localStorage.getItem('pipe_cut_issuer_name') || '';
+    const savedShaba = localStorage.getItem('pipe_cut_bank_shaba') || '';
+    const savedCard = localStorage.getItem('pipe_cut_bank_card') || '';
+    const savedOwner = localStorage.getItem('pipe_cut_bank_owner') || '';
 
-  const customerName = (document.getElementById('invCustomerName') ? document.getElementById('invCustomerName').value.trim() : '') || projectName || 'مشتری محترم';
-  const customerPhone = document.getElementById('invCustomerPhone') ? document.getElementById('invCustomerPhone').value.trim() : '';
-  const invoiceNo = (document.getElementById('invNumber') ? document.getElementById('invNumber').value.trim() : '') || getSequentialInvoiceNo();
-  const date = (document.getElementById('invDate') ? document.getElementById('invDate').value.trim() : '') || projectDate;
+    const issuerEl = document.getElementById('invIssuerName');
+    const shabaEl = document.getElementById('invBankShaba');
+    const cardEl = document.getElementById('invBankCard');
+    const ownerEl = document.getElementById('invBankOwner');
 
-  const pricePerStock = parseToman(document.getElementById('invPricePerStock') ? document.getElementById('invPricePerStock').value : 0);
-  const wagePerCut = parseToman(document.getElementById('invWagePerCut') ? document.getElementById('invWagePerCut').value : 0);
-  const totalCuts = parseToman(document.getElementById('invTotalCuts') ? document.getElementById('invTotalCuts').value : 0);
-  const extraFees = parseToman(document.getElementById('invExtraFees') ? document.getElementById('invExtraFees').value : 0);
-  const extraNotes = document.getElementById('invExtraNotes') ? document.getElementById('invExtraNotes').value.trim() : '';
-  const discount = parseToman(document.getElementById('invDiscount') ? document.getElementById('invDiscount').value : 0);
+    if (issuerEl && !issuerEl.value) issuerEl.value = savedIssuer;
+    if (shabaEl && !shabaEl.value) shabaEl.value = savedShaba;
+    if (cardEl && !cardEl.value) cardEl.value = savedCard;
+    if (ownerEl && !ownerEl.value) ownerEl.value = savedOwner;
+  } catch (e) {}
+}
 
-  const subtotalPipes = usedBranches * pricePerStock;
-  const subtotalCuts = totalCuts * wagePerCut;
-  const finalTotal = Math.max(0, subtotalPipes + subtotalCuts + extraFees - discount);
-  const totalWords = numToPersianWords(finalTotal);
+function autoSaveInvoiceDraft() {
+  try {
+    const inv = getCurrentInvoiceObject(true);
+    if (!inv) return;
+    localStorage.setItem('pipe_cut_invoice_draft', JSON.stringify({
+      invoiceNo: inv.invoiceNo,
+      date: inv.date,
+      issuerName: inv.issuerName,
+      customerName: inv.customerName,
+      customerPhone: inv.customerPhone,
+      notes: inv.notes,
+      currency: inv.currency,
+      items: inv.rawItems,
+      discount: inv.discount,
+      tax: inv.tax
+    }));
+  } catch (e) {}
+}
 
-  let totalPiecesCut = 0;
-  patterns.forEach(item => {
-    for (let i = 0; i < parts.length; i++) {
-      totalPiecesCut += (item.pattern.counts[i] || 0) * item.count;
+function initInvoiceModule() {
+  try {
+    const savedCurr = localStorage.getItem('pipe_cut_invoice_currency') || 'ریال';
+    setInvoiceCurrency(savedCurr, true);
+  } catch (e) {
+    setInvoiceCurrency('ریال', true);
+  }
+
+  loadPersistentIssuerAndBank();
+
+  const dateEl = document.getElementById('invDate');
+  const numEl = document.getElementById('invNumber');
+  const tbody = document.getElementById('invItemsTbody');
+  if (tbody) tbody.innerHTML = '';
+
+  let restoredDraft = false;
+  try {
+    const draftRaw = localStorage.getItem('pipe_cut_invoice_draft');
+    if (draftRaw) {
+      const d = JSON.parse(draftRaw);
+      const hasContent = (d.customerName || d.customerPhone || d.notes || d.discount > 0 || d.tax > 0 ||
+        (Array.isArray(d.items) && d.items.some(it => it.desc || it.qty > 0 || it.unitPrice > 0)));
+      if (hasContent) {
+        if (numEl) numEl.value = d.invoiceNo || getSequentialInvoiceNo();
+        if (document.getElementById('invCustomerName')) document.getElementById('invCustomerName').value = d.customerName || '';
+        if (document.getElementById('invCustomerPhone')) document.getElementById('invCustomerPhone').value = d.customerPhone || '';
+        if (document.getElementById('invNotes')) document.getElementById('invNotes').value = d.notes || '';
+        if (d.issuerName && document.getElementById('invIssuerName')) document.getElementById('invIssuerName').value = d.issuerName;
+        if (document.getElementById('invDiscount')) document.getElementById('invDiscount').value = d.discount > 0 ? formatMoneyFa(d.discount) : '';
+        if (document.getElementById('invTax')) document.getElementById('invTax').value = d.tax > 0 ? formatMoneyFa(d.tax) : '';
+        if (Array.isArray(d.items) && d.items.length > 0) {
+          d.items.forEach(it => addInvoiceRow(it.desc || '', it.qtyRaw || (it.qty ? String(it.qty) : ''), it.unitPrice || '', true));
+        } else {
+          addInvoiceRow('', '', '', true);
+        }
+        restoredDraft = true;
+      }
     }
-  });
+  } catch (e) {}
+
+  // Always keep date fresh to today's Shamsi date unless user edits in session
+  if (dateEl) dateEl.value = getTodayPersianDate();
+  if (!restoredDraft) {
+    if (numEl) numEl.value = getSequentialInvoiceNo();
+    addInvoiceRow('', '', '', true);
+  }
+
+  updateInvoiceTotals(true);
+}
+
+function resetInvoiceForm(clearDraft = true) {
+  if (clearDraft) {
+    try { localStorage.removeItem('pipe_cut_invoice_draft'); } catch (e) {}
+  }
+  const numEl = document.getElementById('invNumber');
+  const dateEl = document.getElementById('invDate');
+  const custEl = document.getElementById('invCustomerName');
+  const phoneEl = document.getElementById('invCustomerPhone');
+  const notesEl = document.getElementById('invNotes');
+  const discEl = document.getElementById('invDiscount');
+  const taxEl = document.getElementById('invTax');
+  const tbody = document.getElementById('invItemsTbody');
+
+  if (numEl) numEl.value = getSequentialInvoiceNo();
+  if (dateEl) dateEl.value = getTodayPersianDate();
+  if (custEl) custEl.value = '';
+  if (phoneEl) phoneEl.value = '';
+  if (notesEl) notesEl.value = '';
+  if (discEl) discEl.value = '';
+  if (taxEl) taxEl.value = '';
+  if (tbody) tbody.innerHTML = '';
+
+  activeTaxPercent = null;
+  updateTaxQuickButtonsUI();
+  loadPersistentIssuerAndBank();
+  addInvoiceRow('', '', '', true);
+  updateInvoiceTotals();
+}
+
+function getCurrentInvoiceObject(includeEmptyRows = false) {
+  const numEl = document.getElementById('invNumber');
+  if (!numEl) return null;
+
+  const invoiceNo = numEl.value.trim() || getSequentialInvoiceNo();
+  const date = (document.getElementById('invDate')?.value || '').trim() || getTodayPersianDate();
+  const issuerName = (document.getElementById('invIssuerName')?.value || '').trim();
+  const customerName = (document.getElementById('invCustomerName')?.value || '').trim();
+  const customerPhone = (document.getElementById('invCustomerPhone')?.value || '').trim();
+  const notes = (document.getElementById('invNotes')?.value || '').trim();
+
+  const rawItems = readInvoiceRowsFromDOM();
+  const filteredItems = includeEmptyRows
+    ? rawItems
+    : rawItems.filter(it => it.desc || it.qty > 0 || it.unitPrice > 0);
+
+  let subtotal = 0;
+  filteredItems.forEach(it => { subtotal += it.total; });
+
+  const discount = parseMoneyNum(document.getElementById('invDiscount')?.value || 0);
+  const tax = parseMoneyNum(document.getElementById('invTax')?.value || 0);
+  const finalTotal = Math.max(0, subtotal - discount + tax);
+  const totalWords = numToPersianWords(finalTotal, invoiceCurrency);
+
+  const bankShaba = (document.getElementById('invBankShaba')?.value || '').trim();
+  const bankCard = (document.getElementById('invBankCard')?.value || '').trim();
+  const bankOwner = (document.getElementById('invBankOwner')?.value || '').trim();
 
   return {
     id: 'inv_' + Date.now(),
     invoiceNo,
     date,
+    issuerName,
     customerName,
     customerPhone,
-    projectName,
-    stockLen,
-    kerf,
-    usedBranches,
-    bestN,
-    totalCuts,
-    totalPiecesCut,
-    pricePerStock,
-    wagePerCut,
-    extraFees,
-    extraNotes,
+    notes,
+    currency: invoiceCurrency,
+    items: filteredItems,
+    rawItems,
+    subtotal,
     discount,
-    subtotalPipes,
-    subtotalCuts,
+    tax,
     finalTotal,
     totalWords,
-    notes,
-    parts,
-    patterns
+    bankShaba,
+    bankCard,
+    bankOwner
   };
 }
 
-function updateInvoiceTotals() {
-  const inv = getCurrentInvoiceObject();
+function updateInvoiceTotals(skipDraftSave = false) {
+  if (activeTaxPercent === 9 || activeTaxPercent === 10) {
+    const rowsData = readInvoiceRowsFromDOM();
+    const sub = rowsData.reduce((acc, r) => acc + r.total, 0);
+    const disc = parseMoneyNum(document.getElementById('invDiscount')?.value || 0);
+    const taxable = Math.max(0, sub - disc);
+    const autoTax = Math.round((taxable * activeTaxPercent) / 100);
+    const taxInput = document.getElementById('invTax');
+    if (taxInput) {
+      taxInput.value = autoTax > 0 ? formatMoneyFa(autoTax) : '0';
+    }
+  }
+
+  const inv = getCurrentInvoiceObject(true);
   if (!inv) return;
 
-  const sumPipesEl = document.getElementById('invSumPipes');
-  if (sumPipesEl) sumPipesEl.textContent = fmt(inv.subtotalPipes) + ' تومان';
+  const subEl = document.getElementById('invSubtotalDisplay');
+  if (subEl) subEl.textContent = formatMoneyFa(inv.subtotal);
 
-  const sumCutsEl = document.getElementById('invSumCuts');
-  if (sumCutsEl) sumCutsEl.textContent = fmt(inv.subtotalCuts) + ' تومان';
-
-  const rowExtras = document.getElementById('invRowExtras');
-  const sumExtrasEl = document.getElementById('invSumExtras');
-  if (rowExtras && sumExtrasEl) {
-    if (inv.extraFees > 0) {
-      rowExtras.style.display = 'flex';
-      sumExtrasEl.textContent = fmt(inv.extraFees) + ' تومان';
-    } else {
-      rowExtras.style.display = 'none';
-    }
-  }
-
-  const rowDisc = document.getElementById('invRowDiscount');
-  const sumDiscEl = document.getElementById('invSumDiscount');
-  if (rowDisc && sumDiscEl) {
-    if (inv.discount > 0) {
-      rowDisc.style.display = 'flex';
-      sumDiscEl.textContent = '-' + fmt(inv.discount) + ' تومان';
-    } else {
-      rowDisc.style.display = 'none';
-    }
-  }
-
-  const grandTotalEl = document.getElementById('invGrandTotal');
-  if (grandTotalEl) grandTotalEl.textContent = fmt(inv.finalTotal) + ' تومان';
+  const grandEl = document.getElementById('invGrandTotalDisplay');
+  if (grandEl) grandEl.textContent = formatMoneyFa(inv.finalTotal);
 
   const wordsEl = document.getElementById('invGrandTotalWords');
   if (wordsEl) wordsEl.textContent = inv.totalWords;
+
+  const sellerSig = document.getElementById('invSellerSigPreview');
+  if (sellerSig) {
+    sellerSig.textContent = inv.issuerName
+      ? `مهر و امضاء فروشنده (${inv.issuerName})`
+      : 'مهر و امضاء فروشنده';
+  }
+
+  if (!skipDraftSave) {
+    autoSaveInvoiceDraft();
+  }
+}
+
+// Safely normalize both new manual invoices and legacy archive records (no cut/bend stats shown)
+function normalizeInvoiceData(rawInv) {
+  if (!rawInv) return null;
+  const currency = rawInv.currency || 'تومان';
+  if (Array.isArray(rawInv.items)) {
+    const subtotal = rawInv.subtotal !== undefined
+      ? Number(rawInv.subtotal)
+      : rawInv.items.reduce((acc, it) => acc + (Number(it.total) || 0), 0);
+    const discount = Number(rawInv.discount) || 0;
+    const tax = Number(rawInv.tax) || 0;
+    const finalTotal = rawInv.finalTotal !== undefined
+      ? Number(rawInv.finalTotal)
+      : Math.max(0, subtotal - discount + tax);
+    return {
+      ...rawInv,
+      currency,
+      issuerName: rawInv.issuerName || '',
+      customerName: rawInv.customerName || rawInv.projectName || '',
+      customerPhone: rawInv.customerPhone || '',
+      subtotal,
+      discount,
+      tax,
+      finalTotal,
+      totalWords: rawInv.totalWords || numToPersianWords(finalTotal, currency),
+      bankShaba: rawInv.bankShaba || '',
+      bankCard: rawInv.bankCard || '',
+      bankOwner: rawInv.bankOwner || '',
+      notes: rawInv.notes || ''
+    };
+  }
+
+  // Fallback for legacy pre-refactor archived records
+  const legacyItems = [];
+  if ((rawInv.subtotalPipes || 0) > 0) {
+    legacyItems.push({
+      desc: 'لوله خام',
+      qty: rawInv.usedBranches || 1,
+      unitPrice: rawInv.pricePerStock || 0,
+      total: rawInv.subtotalPipes || 0
+    });
+  }
+  if ((rawInv.subtotalCuts || 0) > 0) {
+    legacyItems.push({
+      desc: 'خدمات اره و برش',
+      qty: rawInv.totalCuts || 1,
+      unitPrice: rawInv.wagePerCut || 0,
+      total: rawInv.subtotalCuts || 0
+    });
+  }
+  if ((rawInv.extraFees || 0) > 0) {
+    legacyItems.push({
+      desc: rawInv.extraNotes || 'خدمات جانبی',
+      qty: 1,
+      unitPrice: rawInv.extraFees,
+      total: rawInv.extraFees
+    });
+  }
+  const subtotal = legacyItems.reduce((s, it) => s + it.total, 0);
+  const discount = Number(rawInv.discount) || 0;
+  const tax = Number(rawInv.tax) || 0;
+  const finalTotal = rawInv.finalTotal !== undefined ? Number(rawInv.finalTotal) : Math.max(0, subtotal - discount + tax);
+
+  return {
+    id: rawInv.id || ('inv_' + Date.now()),
+    invoiceNo: rawInv.invoiceNo || '1000',
+    date: rawInv.date || getTodayPersianDate(),
+    issuerName: rawInv.issuerName || '',
+    customerName: rawInv.customerName || rawInv.projectName || '',
+    customerPhone: rawInv.customerPhone || '',
+    notes: rawInv.notes || '',
+    currency,
+    items: legacyItems,
+    subtotal,
+    discount,
+    tax,
+    finalTotal,
+    totalWords: rawInv.totalWords || numToPersianWords(finalTotal, currency),
+    bankShaba: rawInv.bankShaba || '',
+    bankCard: rawInv.bankCard || '',
+    bankOwner: rawInv.bankOwner || ''
+  };
 }
 
 function saveCurrentInvoice() {
-  const inv = getCurrentInvoiceObject();
+  const inv = getCurrentInvoiceObject(false);
   if (!inv) {
     showToast('خطا در دریافت اطلاعات فاکتور');
     return;
   }
 
-  // Persist last used price & wage for convenience
-  if (inv.pricePerStock > 0) localStorage.setItem('pipe_cut_last_price', inv.pricePerStock);
-  if (inv.wagePerCut > 0) localStorage.setItem('pipe_cut_last_wage', inv.wagePerCut);
+  if (inv.items.length === 0 && !inv.customerName) {
+    showToast('لطفاً حداقل نام خریدار یا یک ردیف کالا/خدمات را وارد کنید.');
+    return;
+  }
+
+  // Persist issuer, bank & currency preferences automatically
+  onIssuerOrBankChange();
+  try { localStorage.setItem('pipe_cut_invoice_currency', inv.currency); } catch (e) {}
+
+  // Save clean record without rawItems helper property
+  const cleanRecord = { ...inv };
+  delete cleanRecord.rawItems;
 
   const list = getSavedInvoices();
-  const existingIdx = list.findIndex(item => item.invoiceNo === inv.invoiceNo);
+  const existingIdx = list.findIndex(item => String(item.invoiceNo) === String(cleanRecord.invoiceNo));
   if (existingIdx >= 0) {
-    list[existingIdx] = inv;
+    list[existingIdx] = cleanRecord;
   } else {
-    list.unshift(inv);
+    list.unshift(cleanRecord);
   }
 
   setSavedInvoices(list);
-  showToast(`✅ فاکتور شماره ${inv.invoiceNo} در بایگانی ذخیره شد 💾`);
+  showToast(`✅ فاکتور شماره ${cleanRecord.invoiceNo} در بایگانی ذخیره شد 💾`);
 }
 
 function openArchiveModal() {
@@ -4359,16 +5412,16 @@ function renderArchiveList(query = '') {
   const container = document.getElementById('archiveInvoicesList');
   if (!container) return;
 
-  const list = getSavedInvoices();
+  const list = getSavedInvoices().map(normalizeInvoiceData).filter(Boolean);
   const q = (query || '').trim().toLowerCase();
 
   const filtered = list.filter(item => {
     if (!q) return true;
     const matchCust = (item.customerName || '').toLowerCase().includes(q);
-    const matchProj = (item.projectName || '').toLowerCase().includes(q);
+    const matchIssuer = (item.issuerName || '').toLowerCase().includes(q);
     const matchNo = (item.invoiceNo || '').toLowerCase().includes(q);
     const matchDate = (item.date || '').toLowerCase().includes(q);
-    return matchCust || matchProj || matchNo || matchDate;
+    return matchCust || matchIssuer || matchNo || matchDate;
   });
 
   if (filtered.length === 0) {
@@ -4376,7 +5429,7 @@ function renderArchiveList(query = '') {
       <div style="text-align:center;padding:32px 14px;color:var(--text-muted);">
         <div style="font-size:32px;margin-bottom:8px;">📂</div>
         <p style="font-size:13.5px;font-weight:600;">${q ? 'فاکتوری با این مشخصات یافت نشد.' : 'هنوز هیچ فاکتوری ذخیره نشده است.'}</p>
-        <p style="font-size:11.5px;margin-top:4px;">پس از محاسبه بهینه‌سازی، در کارت صدور فاکتور می‌توانید آن را ذخیره کنید.</p>
+        <p style="font-size:11.5px;margin-top:4px;">در تب «فاکتور فروش» می‌توانید فاکتورهای دستی صادر و در بایگانی ذخیره کنید.</p>
       </div>
     `;
     return;
@@ -4384,27 +5437,29 @@ function renderArchiveList(query = '') {
 
   let html = '';
   filtered.forEach(item => {
+    const rowCount = item.items ? item.items.length : 0;
     html += `
       <div class="archive-item">
         <div class="archive-item-head">
-          <span class="archive-item-title">فاکتور #${item.invoiceNo} - ${item.customerName || item.projectName}</span>
-          <span class="archive-item-date">${item.date}</span>
+          <span class="archive-item-title">فاکتور #${escHtml(item.invoiceNo)} - ${escHtml(item.customerName || 'مشتری محترم')}</span>
+          <span class="archive-item-date">${escHtml(item.date)}</span>
         </div>
         <div class="archive-item-info">
-          <span>شاخه‌ها: <b>${(item.usedBranches || 0).toLocaleString('fa-IR')}</b> | برش‌ها: <b>${(item.totalCuts || 0).toLocaleString('fa-IR')}</b></span>
-          ${item.customerPhone ? `<span style="margin-right:10px;">تلفن: ${item.customerPhone}</span>` : ''}
+          ${item.issuerName ? `<span>صادرکننده: <b>${escHtml(item.issuerName)}</b> | </span>` : ''}
+          <span>تعداد اقلام: <b>${rowCount.toLocaleString('fa-IR')} ردیف</b></span>
+          ${item.customerPhone ? `<span style="margin-right:10px;">تلفن: ${escHtml(item.customerPhone)}</span>` : ''}
         </div>
         <div class="archive-item-total">
-          مبلغ: ${(item.finalTotal || 0).toLocaleString('fa-IR')} تومان
+          مبلغ قابل پرداخت: ${formatMoneyFa(item.finalTotal)} ${escHtml(item.currency)}
         </div>
         <div class="archive-item-actions">
-          <button type="button" class="btn btn-secondary" onclick="viewInvoiceDetails('${item.id}')">
+          <button type="button" class="btn btn-secondary" onclick="viewInvoiceDetails('${escHtml(item.id)}')">
             ${ICONS.invoice} <span>مشاهده و چاپ</span>
           </button>
-          <button type="button" class="btn btn-secondary" onclick="loadInvoiceIntoForm('${item.id}')">
-            ${ICONS.refresh} <span>بارگذاری در فرم</span>
+          <button type="button" class="btn btn-secondary" onclick="loadInvoiceIntoForm('${escHtml(item.id)}')">
+            ${ICONS.refresh} <span>بارگذاری در فاکتور</span>
           </button>
-          <button type="button" class="btn btn-outline-danger" style="flex:0 0 38px;padding:0;" onclick="deleteInvoice('${item.id}')" title="حذف فاکتور">
+          <button type="button" class="btn btn-outline-danger" style="flex:0 0 38px;padding:0;" onclick="deleteInvoice('${escHtml(item.id)}')" title="حذف فاکتور">
             ${ICONS.trash}
           </button>
         </div>
@@ -4426,27 +5481,39 @@ function deleteInvoice(id) {
 
 function loadInvoiceIntoForm(id) {
   const list = getSavedInvoices();
-  const inv = list.find(item => item.id === id);
+  const raw = list.find(item => item.id === id);
+  const inv = normalizeInvoiceData(raw);
   if (!inv) return;
 
-  if (inv.projectName) document.getElementById('projectName').value = inv.projectName;
-  if (inv.date) document.getElementById('projectDate').value = inv.date;
-  if (inv.stockLen) document.getElementById('stockLen').value = inv.stockLen;
-  if (inv.kerf) document.getElementById('kerf').value = inv.kerf;
-  if (inv.notes && document.getElementById('orderNotes')) document.getElementById('orderNotes').value = inv.notes;
+  setInvoiceCurrency(inv.currency);
 
-  if (inv.parts && Array.isArray(inv.parts) && inv.parts.length > 0) {
-    const container = document.getElementById('partsList');
-    container.innerHTML = '';
-    inv.parts.forEach(p => {
-      addPartRow(p.name, p.len, p.qty);
-    });
+  if (document.getElementById('invNumber')) document.getElementById('invNumber').value = inv.invoiceNo || '';
+  if (document.getElementById('invDate')) document.getElementById('invDate').value = inv.date || getTodayPersianDate();
+  if (document.getElementById('invIssuerName')) document.getElementById('invIssuerName').value = inv.issuerName || '';
+  if (document.getElementById('invCustomerName')) document.getElementById('invCustomerName').value = inv.customerName || '';
+  if (document.getElementById('invCustomerPhone')) document.getElementById('invCustomerPhone').value = inv.customerPhone || '';
+  if (document.getElementById('invNotes')) document.getElementById('invNotes').value = inv.notes || '';
+  if (document.getElementById('invDiscount')) document.getElementById('invDiscount').value = inv.discount > 0 ? formatMoneyFa(inv.discount) : '';
+  if (document.getElementById('invTax')) document.getElementById('invTax').value = inv.tax > 0 ? formatMoneyFa(inv.tax) : '';
+  if (inv.bankShaba && document.getElementById('invBankShaba')) document.getElementById('invBankShaba').value = inv.bankShaba;
+  if (inv.bankCard && document.getElementById('invBankCard')) document.getElementById('invBankCard').value = inv.bankCard;
+  if (inv.bankOwner && document.getElementById('invBankOwner')) document.getElementById('invBankOwner').value = inv.bankOwner;
+
+  const tbody = document.getElementById('invItemsTbody');
+  if (tbody) {
+    tbody.innerHTML = '';
+    if (inv.items && inv.items.length > 0) {
+      inv.items.forEach(it => addInvoiceRow(it.desc || '', it.qty || '', it.unitPrice || '', true));
+    } else {
+      addInvoiceRow('', '', '', true);
+    }
   }
 
   closeArchiveModal();
   closeInvoiceViewModal();
-  backToEdit();
-  showToast(`اطلاعات فاکتور #${inv.invoiceNo} در فرم بارگذاری شد 🔄`);
+  openInvoiceTab();
+  updateInvoiceTotals();
+  showToast(`اطلاعات فاکتور #${inv.invoiceNo} بارگذاری شد 🔄`);
 }
 
 function exportInvoicesBackup() {
@@ -4505,7 +5572,8 @@ let activeViewInvoice = null;
 
 function viewInvoiceDetails(id) {
   const list = getSavedInvoices();
-  const inv = list.find(item => item.id === id);
+  const raw = list.find(item => item.id === id);
+  const inv = normalizeInvoiceData(raw);
   if (!inv) return;
 
   activeViewInvoice = inv;
@@ -4514,17 +5582,34 @@ function viewInvoiceDetails(id) {
 
   const bodyEl = document.getElementById('invoiceViewModalBody');
   if (bodyEl) {
+    let rowsHtml = '';
+    if (inv.items && inv.items.length > 0) {
+      inv.items.forEach((it, idx) => {
+        rowsHtml += `
+          <tr>
+            <td>${(idx + 1).toLocaleString('fa-IR')}</td>
+            <td class="name-cell">${escHtml(it.desc || '---')}</td>
+            <td>${formatQtyFa(it.qty)}</td>
+            <td>${formatMoneyFa(it.unitPrice)}</td>
+            <td><b>${formatMoneyFa(it.total)}</b></td>
+          </tr>
+        `;
+      });
+    } else {
+      rowsHtml = `<tr><td colspan="5" style="color:var(--text-muted);padding:14px;">ردیفی ثبت نشده است.</td></tr>`;
+    }
+
+    const hasBank = inv.bankShaba || inv.bankCard || inv.bankOwner;
+
     bodyEl.innerHTML = `
       <div class="card" style="margin-bottom:12px;background:var(--card);border:1px solid var(--border);padding:14px;border-radius:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <b style="font-size:15px;color:var(--primary);">${inv.customerName || inv.projectName}</b>
-          <span style="font-size:12px;color:var(--text-muted);">${inv.date}</span>
-        </div>
-        <div style="font-size:12px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;line-height:1.6;">
-          ${inv.customerPhone ? `<span>تلفن: ${inv.customerPhone}</span>` : ''}
-          <span>طول شاخه: ${fmt(inv.stockLen)} میلی‌متر</span>
-          <span>شاخه‌ها: ${inv.usedBranches}</span>
-          <span>برش‌ها: ${inv.totalCuts}</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;line-height:1.7;">
+          <div><span style="color:var(--text-muted);">شماره فاکتور:</span> <b>${escHtml(inv.invoiceNo)}</b></div>
+          <div><span style="color:var(--text-muted);">تاریخ:</span> <b>${escHtml(inv.date)}</b></div>
+          <div><span style="color:var(--text-muted);">صادرکننده:</span> <b>${escHtml(inv.issuerName || '---')}</b></div>
+          <div><span style="color:var(--text-muted);">خریدار:</span> <b>${escHtml(inv.customerName || '---')}</b></div>
+          ${inv.customerPhone ? `<div style="grid-column:1/-1;"><span style="color:var(--text-muted);">تلفن خریدار:</span> <b>${escHtml(inv.customerPhone)}</b></div>` : ''}
+          ${inv.notes ? `<div style="grid-column:1/-1;"><span style="color:var(--text-muted);">توضیحات:</span> ${escHtml(inv.notes)}</div>` : ''}
         </div>
       </div>
 
@@ -4532,54 +5617,39 @@ function viewInvoiceDetails(id) {
         <table class="data-table">
           <thead>
             <tr>
-              <th>شرح</th>
+              <th>#</th>
+              <th>شرح کالا / خدمات</th>
               <th>تعداد</th>
-              <th>قیمت واحد</th>
-              <th>جمع کل</th>
+              <th>قیمت واحد (${escHtml(inv.currency)})</th>
+              <th>جمع (${escHtml(inv.currency)})</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td class="name-cell">لوله خام</td>
-              <td>${inv.usedBranches} شاخه</td>
-              <td>${fmt(inv.pricePerStock)}</td>
-              <td>${fmt(inv.subtotalPipes)}</td>
-            </tr>
-            <tr>
-              <td class="name-cell">اجرت برشکاری</td>
-              <td>${inv.totalCuts} برش</td>
-              <td>${fmt(inv.wagePerCut)}</td>
-              <td>${fmt(inv.subtotalCuts)}</td>
-            </tr>
-            ${inv.extraFees > 0 ? `
-              <tr>
-                <td class="name-cell">خدمات جانبی (${inv.extraNotes || 'متفرقه'})</td>
-                <td>۱</td>
-                <td>${fmt(inv.extraFees)}</td>
-                <td>${fmt(inv.extraFees)}</td>
-              </tr>
-            ` : ''}
-            ${inv.discount > 0 ? `
-              <tr style="color:var(--danger);">
-                <td class="name-cell">کسر تخفیف</td>
-                <td>-</td>
-                <td>-</td>
-                <td>-${fmt(inv.discount)}</td>
-              </tr>
-            ` : ''}
+            ${rowsHtml}
           </tbody>
         </table>
       </div>
 
       <div class="invoice-summary-box" style="margin-top:0;">
-        <div class="inv-total-row" style="border-top:none;padding-top:0;margin-top:0;">
+        <div class="inv-row"><span>جمع کل:</span><b>${formatMoneyFa(inv.subtotal)}</b></div>
+        <div class="inv-row"><span>تخفیف:</span><b>${formatMoneyFa(inv.discount)}</b></div>
+        <div class="inv-row"><span>مالیات / عوارض:</span><b>${formatMoneyFa(inv.tax)}</b></div>
+        <div class="inv-total-row">
           <span>مبلغ قابل پرداخت:</span>
-          <span class="inv-total-amount">${fmt(inv.finalTotal)} تومان</span>
+          <span class="inv-total-amount">${formatMoneyFa(inv.finalTotal)} ${escHtml(inv.currency)}</span>
         </div>
         <div class="inv-words-box">
-          <b>به حروف:</b> ${inv.totalWords}
+          <b>به حروف:</b> ${escHtml(inv.totalWords)}
         </div>
       </div>
+
+      ${hasBank ? `
+        <div class="inv-bank-card" style="margin-top:10px;font-size:12px;line-height:1.9;">
+          ${inv.bankShaba ? `<div><b>شماره شبا:</b> <span dir="ltr">${escHtml(inv.bankShaba)}</span></div>` : ''}
+          ${inv.bankCard ? `<div><b>شماره کارت:</b> <span dir="ltr">${escHtml(inv.bankCard)}</span></div>` : ''}
+          ${inv.bankOwner ? `<div><b>نام صاحب حساب:</b> ${escHtml(inv.bankOwner)}</div>` : ''}
+        </div>
+      ` : ''}
     `;
   }
 
@@ -4594,8 +5664,8 @@ function viewInvoiceDetails(id) {
           ${ICONS.print} چاپ رسمی A4
         </button>
       </div>
-      <button type="button" class="btn btn-secondary" onclick="loadInvoiceIntoForm('${inv.id}')">
-        ${ICONS.refresh} بارگذاری قطعات در فرم
+      <button type="button" class="btn btn-secondary" onclick="loadInvoiceIntoForm('${escHtml(inv.id)}')">
+        ${ICONS.refresh} بارگذاری در فاکتور جهت ویرایش
       </button>
       <button type="button" class="btn btn-secondary" onclick="closeInvoiceViewModal()">
         بستن
@@ -4610,118 +5680,131 @@ function closeInvoiceViewModal(e) {
   document.getElementById('invoiceViewModalOverlay').classList.remove('open');
 }
 
+function buildInvoicePrintHTML(inv) {
+  const curr = escHtml(inv.currency || 'ریال');
+  let tableRows = '';
+  const items = (inv.items && inv.items.length > 0) ? inv.items : [];
+  items.forEach((it, idx) => {
+    tableRows += `
+      <tr>
+        <td style="padding:9px 8px;border:1px solid #cbd5e1;">${(idx + 1).toLocaleString('fa-IR')}</td>
+        <td style="padding:9px 10px;border:1px solid #cbd5e1;text-align:right;font-weight:600;">${escHtml(it.desc || '---')}</td>
+        <td style="padding:9px 8px;border:1px solid #cbd5e1;">${formatQtyFa(it.qty)}</td>
+        <td style="padding:9px 8px;border:1px solid #cbd5e1;">${formatMoneyFa(it.unitPrice)}</td>
+        <td style="padding:9px 8px;border:1px solid #cbd5e1;font-weight:700;">${formatMoneyFa(it.total)}</td>
+      </tr>
+    `;
+  });
+
+  if (!tableRows) {
+    tableRows = `<tr><td colspan="5" style="padding:14px;border:1px solid #cbd5e1;color:#64748b;">ردیفی ثبت نشده است.</td></tr>`;
+  }
+
+  const hasBank = inv.bankShaba || inv.bankCard || inv.bankOwner;
+
+  return `
+    <div style="font-family:'Vazirmatn', Tahoma, sans-serif;direction:rtl;color:#0f172a;line-height:1.65;border:1.5px solid #cbd5e1;padding:24px;border-radius:10px;background:#ffffff;">
+      
+      <!-- Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;border-bottom:2px solid #154a86;padding-bottom:10px;">
+        <h1 style="font-size:22px;font-weight:900;margin:0;color:#154a86;">فاکتور فروش</h1>
+        ${inv.notes ? `<span style="font-size:12px;color:#475569;">${escHtml(inv.notes)}</span>` : ''}
+      </div>
+
+      <!-- Meta Fields Grid (Exact Screenshot Style) -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-bottom:18px;font-size:13px;">
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">شماره فاکتور:</span>
+          <b>${escHtml(inv.invoiceNo)}</b>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">تاریخ:</span>
+          <b>${escHtml(inv.date)}</b>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">صادرکننده:</span>
+          <b>${escHtml(inv.issuerName || '---')}</b>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">خریدار:</span>
+          <b>${escHtml(inv.customerName || 'مشتری محترم')}</b>
+        </div>
+        ${inv.customerPhone ? `
+          <div style="grid-column:1/-1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 12px;display:flex;justify-content:space-between;">
+            <span style="color:#64748b;">شماره تماس خریدار:</span>
+            <b dir="ltr">${escHtml(inv.customerPhone)}</b>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Items Table -->
+      <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px;text-align:center;">
+        <thead>
+          <tr style="background:#154a86;color:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+            <th style="padding:9px 8px;border:1px solid #154a86;width:44px;">#</th>
+            <th style="padding:9px 10px;border:1px solid #154a86;text-align:right;">شرح کالا / خدمات</th>
+            <th style="padding:9px 8px;border:1px solid #154a86;width:80px;">تعداد</th>
+            <th style="padding:9px 8px;border:1px solid #154a86;width:130px;">قیمت واحد (${curr})</th>
+            <th style="padding:9px 8px;border:1px solid #154a86;width:135px;">جمع (${curr})</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+
+      <!-- Summary Block -->
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="color:#334155;">جمع کل:</span>
+          <b>${formatMoneyFa(inv.subtotal)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;${inv.discount > 0 ? 'color:#dc2626;' : ''}">
+          <span style="${inv.discount > 0 ? 'color:#dc2626;' : 'color:#334155;'}">تخفیف:</span>
+          <b>${inv.discount > 0 ? `-${formatMoneyFa(inv.discount)}` : formatMoneyFa(0)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span style="color:#334155;">مالیات / عوارض:</span>
+          <b>${formatMoneyFa(inv.tax)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-top:1.5px solid #cbd5e1;padding-top:8px;font-size:16px;font-weight:900;color:#154a86;">
+          <span>مبلغ قابل پرداخت:</span>
+          <span>${formatMoneyFa(inv.finalTotal)} ${curr}</span>
+        </div>
+        <div style="font-size:11.5px;color:#475569;margin-top:6px;">
+          <b>به حروف:</b> ${escHtml(inv.totalWords)}
+        </div>
+      </div>
+
+      ${hasBank ? `
+        <div style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:10px 16px;margin-bottom:22px;font-size:13px;line-height:1.9;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+          ${inv.bankShaba ? `<div><span style="color:#713f12;">شماره شبا:</span> <b dir="ltr" style="font-family:monospace, sans-serif;font-size:13.5px;">${escHtml(inv.bankShaba)}</b></div>` : ''}
+          ${inv.bankCard ? `<div><span style="color:#713f12;">شماره کارت:</span> <b dir="ltr" style="font-family:monospace, sans-serif;font-size:13.5px;">${escHtml(inv.bankCard)}</b></div>` : ''}
+          ${inv.bankOwner ? `<div style="font-weight:700;color:#0f172a;">${escHtml(inv.bankOwner)}</div>` : ''}
+        </div>
+      ` : ''}
+
+      <!-- Signatures matching screenshot bottom -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;padding-top:14px;text-align:center;font-size:13px;color:#334155;">
+        <div style="min-height:65px;">
+          <b>مهر و امضاء فروشنده${inv.issuerName ? ` (${escHtml(inv.issuerName)})` : ''}</b>
+        </div>
+        <div style="min-height:65px;">
+          <b>امضاء خریدار</b>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function printInvoice(invData) {
-  const inv = invData || getCurrentInvoiceObject();
+  const inv = invData ? normalizeInvoiceData(invData) : getCurrentInvoiceObject(false);
   if (!inv) return;
 
   const printArea = document.getElementById('printableInvoiceArea');
   if (!printArea) return;
 
-  printArea.innerHTML = `
-    <div style="font-family:'Vazirmatn', Tahoma, sans-serif;direction:rtl;color:#0f172a;line-height:1.6;border:2px solid #0f172a;padding:24px;border-radius:12px;">
-      
-      <!-- Invoice Header -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:16px;margin-bottom:18px;">
-        <div>
-          <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;color:#1e3a8a;">پیش‌فاکتور / فاکتور فروش لوله و خدمات برش</h1>
-          <p style="font-size:12px;margin:0;color:#64748b;">کارگاه تخصصی بهینه‌سازی و برشکاری لوله و پروفیل</p>
-        </div>
-        <div style="text-align:left;font-size:12px;line-height:1.8;">
-          <div><b>شماره فاکتور:</b> ${inv.invoiceNo}</div>
-          <div><b>تاریخ صدور:</b> ${inv.date}</div>
-        </div>
-      </div>
-
-      <!-- Customer & Specs Grid -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px 16px;border-radius:8px;margin-bottom:18px;font-size:13px;">
-        <div>
-          <div><b>نام خریدار:</b> ${inv.customerName || inv.projectName}</div>
-          <div><b>شماره تماس:</b> ${inv.customerPhone || '---'}</div>
-          <div><b>عنوان سفارش:</b> ${inv.projectName || 'سفارش متفرقه'}</div>
-        </div>
-        <div>
-          <div><b>مشخصات شاخه:</b> ${fmt(inv.stockLen)} میلی‌متر</div>
-          <div><b>ضخامت تیغه برش:</b> ${fmt(inv.kerf)} میلی‌متر</div>
-          <div><b>تعداد شاخه مصرفی:</b> ${fmt(inv.usedBranches)} شاخه</div>
-        </div>
-      </div>
-
-      <!-- Items Table -->
-      <table style="width:100%;border-collapse:collapse;margin-bottom:18px;font-size:12.5px;text-align:center;">
-        <thead>
-          <tr style="background:#1e3a8a;color:#ffffff;">
-            <th style="padding:8px;border:1px solid #1e3a8a;">ردیف</th>
-            <th style="padding:8px;border:1px solid #1e3a8a;text-align:right;">شرح کالا و خدمات</th>
-            <th style="padding:8px;border:1px solid #1e3a8a;">مقدار / تعداد</th>
-            <th style="padding:8px;border:1px solid #1e3a8a;">واحد</th>
-            <th style="padding:8px;border:1px solid #1e3a8a;">قیمت واحد (تومان)</th>
-            <th style="padding:8px;border:1px solid #1e3a8a;">مبلغ کل (تومان)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="padding:8px;border:1px solid #cbd5e1;">۱</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:600;">لوله خام استاندارد (${fmt(inv.stockLen)} میلی‌متر)</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${fmt(inv.usedBranches)}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">شاخه</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${fmt(inv.pricePerStock)}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;font-weight:700;">${fmt(inv.subtotalPipes)}</td>
-          </tr>
-          <tr>
-            <td style="padding:8px;border:1px solid #cbd5e1;">۲</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:600;">اجرت برشکاری دقیق با اره</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${fmt(inv.totalCuts)}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">برش</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${fmt(inv.wagePerCut)}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;font-weight:700;">${fmt(inv.subtotalCuts)}</td>
-          </tr>
-          ${inv.extraFees > 0 ? `
-            <tr>
-              <td style="padding:8px;border:1px solid #cbd5e1;">۳</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:600;">خدمات جانبی (${inv.extraNotes || 'متفرقه'})</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;">۱</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;">مورد</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;">${fmt(inv.extraFees)}</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;font-weight:700;">${fmt(inv.extraFees)}</td>
-            </tr>
-          ` : ''}
-          ${inv.discount > 0 ? `
-            <tr style="color:#b91c1c;">
-              <td style="padding:8px;border:1px solid #cbd5e1;">-</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:600;">تخفیف همکاری</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;">-</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;">-</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;">-</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;font-weight:700;">-${fmt(inv.discount)}</td>
-            </tr>
-          ` : ''}
-        </tbody>
-      </table>
-
-      <!-- Grand Total Box -->
-      <div style="background:#f0fdf4;border:1.5px solid #86efac;padding:14px 18px;border-radius:8px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:16px;font-weight:900;color:#047857;">مبلغ کل نهایی: ${fmt(inv.finalTotal)} تومان</div>
-          <div style="font-size:12px;color:#166534;margin-top:4px;"><b>به حروف:</b> ${inv.totalWords}</div>
-        </div>
-      </div>
-
-      <!-- Terms & Signatures -->
-      <div style="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:20px;">
-        <div style="border:1px dashed #94a3b8;border-radius:8px;padding:16px;text-align:center;min-height:90px;">
-          <span style="font-size:12px;color:#475569;font-weight:600;">مهر و امضای فروشگاه / کارگاه</span>
-        </div>
-        <div style="border:1px dashed #94a3b8;border-radius:8px;padding:16px;text-align:center;min-height:90px;">
-          <span style="font-size:12px;color:#475569;font-weight:600;">امضای خریدار و تایید تحویل کالا</span>
-        </div>
-      </div>
-
-      <div style="margin-top:16px;font-size:10.5px;color:#94a3b8;text-align:center;">
-        تولید شده توسط نرم‌افزار بهینه‌ساز برش لوله
-      </div>
-
-    </div>
-  `;
+  printArea.innerHTML = buildInvoicePrintHTML(inv);
 
   document.body.classList.add('printing-invoice');
   window.print();
@@ -4731,7 +5814,7 @@ function printInvoice(invData) {
 }
 
 function generateAndShowInvoiceImage(invoiceData) {
-  const inv = invoiceData || getCurrentInvoiceObject();
+  const inv = invoiceData ? normalizeInvoiceData(invoiceData) : getCurrentInvoiceObject(false);
   if (!inv) return;
 
   createInvoiceCanvas(inv, (blob) => {
@@ -4742,7 +5825,7 @@ function generateAndShowInvoiceImage(invoiceData) {
     if (modalBody) modalBody.innerHTML = `<img src="${url}" alt="فاکتور-فروش">`;
 
     const titleEl = document.getElementById('modalImgTitleText');
-    if (titleEl) titleEl.textContent = 'پیش‌فاکتور فروش مشتری (کیفیت Ultra HD)';
+    if (titleEl) titleEl.textContent = 'تصویر فاکتور فروش (کیفیت Ultra HD)';
 
     const downloadLink = document.getElementById('downloadImgLink');
     if (downloadLink) {
@@ -4754,253 +5837,325 @@ function generateAndShowInvoiceImage(invoiceData) {
   });
 }
 
+function fitCanvasText(ctx, text, maxW) {
+  const s = String(text || '');
+  if (ctx.measureText(s).width <= maxW) return s;
+  let trimmed = s;
+  while (trimmed.length > 0 && ctx.measureText(trimmed + '...').width > maxW) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  return trimmed ? trimmed + '...' : s;
+}
+
 function createInvoiceCanvas(inv, callback) {
-  const scale = 2; // Ultra-HD 2X super-sampling (2400 physical pixels wide)
+  const scale = 2; // Ultra-HD 2X (2400 physical px wide)
   const width = 1200;
-  const height = 1580;
+  const curr = inv.currency || 'ریال';
+  const items = (inv.items && inv.items.length > 0) ? inv.items : [];
+  const bankLinesCount = [inv.bankShaba, inv.bankCard, inv.bankOwner].filter(Boolean).length;
+  const hasBank = bankLinesCount > 0;
+  const hasExtraMeta = Boolean(inv.customerPhone || inv.notes);
+
+  const rowH = 58;
+  const metaExtraH = hasExtraMeta ? 48 : 0;
+  const rowsCount = Math.max(items.length, 1);
+  const bankH = hasBank ? (bankLinesCount * 34 + 34) : 0;
+  const bankGap = hasBank ? 24 : 0;
+
+  // Dynamic height guarantees any row count fits cleanly without overflow
+  const totalHeight = 320 + metaExtraH + 56 + (rowsCount * rowH) + 230 + bankGap + bankH + 170;
+
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  canvas.height = Math.round(totalHeight * scale);
   const ctx = canvas.getContext('2d');
   ctx.scale(scale, scale);
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // Background
+  // Crisp White Paper Background
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect(0, 0, width, totalHeight);
 
-  // Border Frame
-  ctx.strokeStyle = '#154a86';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(20, 20, width - 40, height - 40);
-
+  // Outer Frame
   ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(30, 30, width - 60, height - 60);
+  ctx.lineWidth = 2;
+  roundRect(ctx, 24, 24, width - 48, totalHeight - 48, 16, false, true);
 
-  // Header Banner
-  const grad = ctx.createLinearGradient(0, 0, width, 0);
-  grad.addColorStop(0, '#0f2b5c');
-  grad.addColorStop(1, '#1e40af');
-  ctx.fillStyle = grad;
-  ctx.fillRect(32, 32, width - 64, 136);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 32px Vazirmatn, Tahoma, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('پیش‌فاکتور / فاکتور رسمی فروش لوله و خدمات برش', width / 2, 88);
-
-  ctx.fillStyle = '#bfdbfe';
-  ctx.font = '700 17px Vazirmatn, Tahoma, sans-serif';
-  ctx.fillText('کارگاه تخصصی بهینه‌سازی برشکاری لوله و پروفیل صنعتی', width / 2, 130);
-
-  // Meta Box (Customer & Invoice)
-  const metaY = 188;
-  const metaH = 136;
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(50, metaY, width - 100, metaH);
-  ctx.strokeStyle = '#94a3b8';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(50, metaY, width - 100, metaH);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '900 18px Vazirmatn, Tahoma, sans-serif';
+  // Header Title
+  ctx.direction = 'rtl';
+  ctx.fillStyle = '#154a86';
+  ctx.font = '900 34px Vazirmatn, Tahoma, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(`خریدار / مشتری: ${inv.customerName || inv.projectName || 'مشتری محترم'}`, width - 80, metaY + 40);
-  ctx.font = '700 16px Vazirmatn, Tahoma, sans-serif';
-  ctx.fillStyle = '#334155';
-  ctx.fillText(`شماره تماس: ${inv.customerPhone || '---'}`, width - 80, metaY + 77);
-  ctx.fillText(`عنوان سفارش: ${inv.projectName || 'سفارش متفرقه'}`, width - 80, metaY + 110);
+  ctx.fillText('فاکتور فروش', width - 56, 82);
 
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '900 18px Vazirmatn, Tahoma, sans-serif';
-  ctx.fillText(`شماره فاکتور: ${inv.invoiceNo}`, 420, metaY + 40);
-  ctx.font = '700 16px Vazirmatn, Tahoma, sans-serif';
-  ctx.fillStyle = '#334155';
-  ctx.fillText(`تاریخ صدور: ${inv.date}`, 420, metaY + 77);
-  ctx.fillText(`مشخصات شاخه: ${fmt(inv.stockLen)} میلی‌متر | تیغه ${fmt(inv.kerf)} میلی‌متر`, 420, metaY + 110);
+  // Subtle Header Divider
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(54, 106);
+  ctx.lineTo(width - 54, 106);
+  ctx.stroke();
 
-  // Table Headers
-  const tableY = 348;
-  const tableH = 50;
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(50, tableY, width - 100, tableH);
+  // Meta Boxes (2x2 Matching Screenshot)
+  const metaStartY = 126;
+  const colW = 526;
+  const rightColX = width - 54 - colW;
+  const leftColX = 54;
 
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 16px Vazirmatn, Tahoma, sans-serif';
-  ctx.textAlign = 'center';
+  function drawMetaField(x, y, label, val, isLtr = false) {
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 15px Vazirmatn, Tahoma, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(label, x + colW - 6, y + 18);
 
-  ctx.fillText('ردیف', width - 85, tableY + 31);
-  ctx.fillText('شرح کالا و خدمات', width - 340, tableY + 31);
-  ctx.fillText('تعداد', width - 640, tableY + 31);
-  ctx.fillText('واحد', width - 740, tableY + 31);
-  ctx.fillText('نرخ واحد (تومان)', width - 880, tableY + 31);
-  ctx.fillText('مبلغ کل (تومان)', width - 1040, tableY + 31);
-
-  let currentY = tableY + tableH;
-  const rows = [
-    {
-      idx: '۱',
-      desc: `لوله خام ۶ متری (${fmt(inv.stockLen)} میلی‌متر)`,
-      qty: `${fmt(inv.usedBranches)}`,
-      unit: 'شاخه',
-      unitPrice: fmt(inv.pricePerStock),
-      total: fmt(inv.subtotalPipes)
-    },
-    {
-      idx: '۲',
-      desc: 'اجرت برشکاری دقیق با اره آتشی/نواری',
-      qty: `${fmt(inv.totalCuts)}`,
-      unit: 'برش',
-      unitPrice: fmt(inv.wagePerCut),
-      total: fmt(inv.subtotalCuts)
-    }
-  ];
-
-  if (inv.extraFees > 0) {
-    rows.push({
-      idx: '۳',
-      desc: `خدمات جانبی (${inv.extraNotes || 'متفرقه'})`,
-      qty: '۱',
-      unit: 'مورد',
-      unitPrice: fmt(inv.extraFees),
-      total: fmt(inv.extraFees)
-    });
-  }
-
-  if (inv.discount > 0) {
-    rows.push({
-      idx: '-',
-      desc: 'کسر تخفیف همکاری',
-      qty: '-',
-      unit: '-',
-      unitPrice: '-',
-      total: `-${fmt(inv.discount)}`
-    });
-  }
-
-  const rowH = 52;
-  rows.forEach((r, rIdx) => {
-    ctx.fillStyle = (rIdx % 2 === 0) ? '#ffffff' : '#f8fafc';
-    ctx.fillRect(50, currentY, width - 100, rowH);
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, x, y + 26, colW, 46, 8, true, false);
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(50, currentY, width - 100, rowH);
+    roundRect(ctx, x, y + 26, colW, 46, 8, false, true);
 
-    ctx.fillStyle = r.idx === '-' ? '#b91c1c' : '#0f172a';
-    ctx.font = '800 16px Vazirmatn, Tahoma, sans-serif';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 17px Vazirmatn, Tahoma, sans-serif';
+    if (isLtr) {
+      ctx.textAlign = 'right';
+      ctx.fillText(val, x + colW - 14, y + 55);
+    } else {
+      ctx.textAlign = 'right';
+      ctx.fillText(val, x + colW - 14, y + 55);
+    }
+  }
 
-    ctx.fillText(r.idx, width - 85, currentY + 33);
+  drawMetaField(rightColX, metaStartY, 'شماره فاکتور', inv.invoiceNo || '1000');
+  drawMetaField(leftColX, metaStartY, 'تاریخ', inv.date || '');
+  drawMetaField(rightColX, metaStartY + 86, 'صادرکننده', inv.issuerName || '---');
+  drawMetaField(leftColX, metaStartY + 86, 'خریدار', inv.customerName || 'مشتری محترم');
+
+  let curY = metaStartY + 180;
+  if (hasExtraMeta) {
+    ctx.fillStyle = '#f8fafc';
+    roundRect(ctx, 54, curY - 4, width - 108, 38, 8, true, false);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, 54, curY - 4, width - 108, 38, 8, false, true);
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '600 14.5px Vazirmatn, Tahoma, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(r.desc, width - 130, currentY + 33);
+    const metaLine = [
+      inv.customerPhone ? `تلفن خریدار: ${inv.customerPhone}` : '',
+      inv.notes ? `توضیحات: ${inv.notes}` : ''
+    ].filter(Boolean).join('   |   ');
+    ctx.fillText(metaLine, width - 70, curY + 20);
+    curY += 48;
+  }
+
+  // Table Container Header (Dark Royal Blue #154a86)
+  const tblX = 54;
+  const tblW = width - 108; // 1092px
+  const hdrH = 54;
+  ctx.fillStyle = '#154a86';
+  ctx.fillRect(tblX, curY, tblW, hdrH);
+
+  // Column x bounds from Right to Left
+  // # (64px), Desc (468px), Qty (110px), UnitPrice (220px), Total (230px) = 1092px
+  const colBounds = [
+    width - 54,          // right edge: 1146
+    width - 54 - 64,     // after #: 1082
+    width - 54 - 532,    // after desc: 614
+    width - 54 - 642,    // after qty: 504
+    width - 54 - 862,    // after unitPrice: 284
+    54                   // left edge: 54
+  ];
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 17px Vazirmatn, Tahoma, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('#', (colBounds[0] + colBounds[1]) / 2, curY + 33);
+  ctx.fillText('شرح کالا / خدمات', (colBounds[1] + colBounds[2]) / 2, curY + 33);
+  ctx.fillText('تعداد', (colBounds[2] + colBounds[3]) / 2, curY + 33);
+  ctx.fillText(`قیمت واحد (${curr})`, (colBounds[3] + colBounds[4]) / 2, curY + 33);
+  ctx.fillText(`جمع (${curr})`, (colBounds[4] + colBounds[5]) / 2, curY + 33);
+
+  curY += hdrH;
+
+  if (items.length === 0) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(tblX, curY, tblW, rowH);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(tblX, curY, tblW, rowH);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 16px Vazirmatn, Tahoma, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(r.qty, width - 640, currentY + 33);
-    ctx.fillText(r.unit, width - 740, currentY + 33);
-    ctx.fillText(r.unitPrice, width - 880, currentY + 33);
-    ctx.font = '900 17px Vazirmatn, Tahoma, sans-serif';
-    ctx.fillText(r.total, width - 1040, currentY + 33);
+    ctx.fillText('ردیفی ثبت نشده است', width / 2, curY + 35);
+    curY += rowH;
+  } else {
+    items.forEach((it, idx) => {
+      ctx.fillStyle = (idx % 2 === 0) ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(tblX, curY, tblW, rowH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(tblX, curY, tblW, rowH);
 
-    currentY += rowH;
-  });
+      // Vertical inner grid lines
+      for (let c = 1; c <= 4; c++) {
+        ctx.beginPath();
+        ctx.moveTo(colBounds[c], curY);
+        ctx.lineTo(colBounds[c], curY + rowH);
+        ctx.stroke();
+      }
 
-  // Financial Grand Total Box
-  currentY += 26;
-  const sumBoxH = 140;
-  ctx.fillStyle = '#f0fdf4';
-  ctx.fillRect(50, currentY, width - 100, sumBoxH);
-  ctx.strokeStyle = '#059669';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(50, currentY, width - 100, sumBoxH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 16.5px Vazirmatn, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((idx + 1).toLocaleString('fa-IR'), (colBounds[0] + colBounds[1]) / 2, curY + 36);
 
-  ctx.fillStyle = '#047857';
-  ctx.font = '900 28px Vazirmatn, Tahoma, sans-serif';
+      ctx.textAlign = 'right';
+      const maxDescW = (colBounds[1] - colBounds[2]) - 28;
+      ctx.fillText(fitCanvasText(ctx, it.desc || '---', maxDescW), colBounds[1] - 14, curY + 36);
+
+      ctx.textAlign = 'center';
+      ctx.fillText(formatQtyFa(it.qty), (colBounds[2] + colBounds[3]) / 2, curY + 36);
+      ctx.fillText(formatMoneyFa(it.unitPrice), (colBounds[3] + colBounds[4]) / 2, curY + 36);
+
+      ctx.font = '800 17.5px Vazirmatn, Tahoma, sans-serif';
+      ctx.fillText(formatMoneyFa(it.total), (colBounds[4] + colBounds[5]) / 2, curY + 36);
+
+      curY += rowH;
+    });
+  }
+
+  // Summary Block (#f8fafc)
+  curY += 18;
+  const sumH = 200;
+  ctx.fillStyle = '#f8fafc';
+  roundRect(ctx, tblX, curY, tblW, sumH, 10, true, false);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, tblX, curY, tblW, sumH, 10, false, true);
+
+  ctx.font = '700 16.5px Vazirmatn, Tahoma, sans-serif';
+  ctx.fillStyle = '#334155';
   ctx.textAlign = 'right';
-  ctx.fillText(`مبلغ کل قابل پرداخت: ${fmt(inv.finalTotal)} تومان`, width - 80, currentY + 52);
+  ctx.fillText('جمع کل:', width - 78, curY + 34);
+  ctx.fillStyle = inv.discount > 0 ? '#dc2626' : '#334155';
+  ctx.fillText('تخفیف:', width - 78, curY + 70);
+  ctx.fillStyle = '#334155';
+  ctx.fillText('مالیات / عوارض:', width - 78, curY + 106);
 
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#0f172a';
   ctx.font = '800 17px Vazirmatn, Tahoma, sans-serif';
-  ctx.fillText(`مبلغ به حروف: ${inv.totalWords}`, width - 80, currentY + 100);
-
-  // Technical Breakdown Summary
-  currentY += sumBoxH + 24;
-  const techH = 80;
-  ctx.fillStyle = '#f1f5f9';
-  ctx.fillRect(50, currentY, width - 100, techH);
-  ctx.strokeStyle = '#94a3b8';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(50, currentY, width - 100, techH);
-
+  ctx.fillText(formatMoneyFa(inv.subtotal), 78, curY + 34);
+  ctx.fillStyle = inv.discount > 0 ? '#dc2626' : '#0f172a';
+  ctx.fillText(inv.discount > 0 ? `${formatMoneyFa(inv.discount)}-` : formatMoneyFa(0), 78, curY + 70);
   ctx.fillStyle = '#0f172a';
-  ctx.font = '800 16px Vazirmatn, Tahoma, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`شاخه مصرفی: ${fmt(inv.usedBranches)} شاخه | کل قطعات خروجی: ${inv.totalPiecesCut ? fmt(inv.totalPiecesCut) : '---'} قطعه | ست کامل: ${inv.bestN ? fmt(inv.bestN) : '---'} ست`, width / 2, currentY + 34);
-  ctx.font = '700 14px Vazirmatn, Tahoma, sans-serif';
-  ctx.fillStyle = '#475569';
-  ctx.fillText('کلیه قطعات طبق نقشه‌های بهینه‌سازی برش داده شده و ابعاد آن کنترل گردیده است.', width / 2, currentY + 62);
+  ctx.fillText(formatMoneyFa(inv.tax), 78, curY + 106);
 
-  // Signatures
-  currentY += techH + 35;
-  const sigW = (width - 130) / 2;
-  const sigH = 130;
-
-  // Workshop Sig
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(50, currentY, sigW, sigH);
-  ctx.strokeStyle = '#94a3b8';
+  // Divider inside summary
+  ctx.strokeStyle = '#cbd5e1';
   ctx.lineWidth = 1.5;
-  ctx.setLineDash([5, 5]);
-  ctx.strokeRect(50, currentY, sigW, sigH);
+  ctx.beginPath();
+  ctx.moveTo(74, curY + 124);
+  ctx.lineTo(width - 74, curY + 124);
+  ctx.stroke();
 
-  ctx.fillStyle = '#1e293b';
-  ctx.font = '800 15px Vazirmatn, Tahoma, sans-serif';
+  // Grand Total Line
+  ctx.fillStyle = '#154a86';
+  ctx.font = '900 22px Vazirmatn, Tahoma, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('مبلغ قابل پرداخت:', width - 78, curY + 158);
+  ctx.textAlign = 'left';
+  ctx.fillText(`${formatMoneyFa(inv.finalTotal)} ${curr}`, 78, curY + 158);
+
+  // Words subline
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 14.5px Vazirmatn, Tahoma, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(`مبلغ به حروف: ${inv.totalWords}`, width - 78, curY + 186);
+
+  curY += sumH;
+
+  // Bank Card Yellow Box (exact screenshot #fef9c3 style)
+  if (hasBank) {
+    curY += 20;
+    ctx.fillStyle = '#fef9c3';
+    roundRect(ctx, tblX, curY, tblW, bankH, 10, true, false);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, tblX, curY, tblW, bankH, 10, false, true);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '700 16.5px Vazirmatn, Tahoma, sans-serif';
+    ctx.textAlign = 'right';
+    let bY = curY + 38;
+    if (inv.bankShaba) {
+      ctx.fillText(`شماره شبا: ${inv.bankShaba}`, width - 78, bY);
+      bY += 34;
+    }
+    if (inv.bankCard) {
+      ctx.fillText(`شماره کارت: ${inv.bankCard}`, width - 78, bY);
+      bY += 34;
+    }
+    if (inv.bankOwner) {
+      ctx.font = '800 17px Vazirmatn, Tahoma, sans-serif';
+      ctx.fillText(inv.bankOwner, width - 78, bY);
+    }
+    curY += bankH;
+  }
+
+  // Bottom Signatures matching screenshot
+  curY += 56;
+  ctx.fillStyle = '#334155';
+  ctx.font = '700 17px Vazirmatn, Tahoma, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('مهر و امضای فروشگاه / کارگاه', 50 + (sigW / 2), currentY + 38);
-
-  // Customer Sig (FIXED WHITE FILL!)
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(width - 50 - sigW, currentY, sigW, sigH);
-  ctx.strokeRect(width - 50 - sigW, currentY, sigW, sigH);
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = '#1e293b';
-  ctx.fillText('امضای خریدار و تایید تحویل', (width - 50 - sigW) + (sigW / 2), currentY + 38);
-
-  // Footer Watermark
-  ctx.fillStyle = '#64748b';
-  ctx.font = '800 13px Vazirmatn, Tahoma, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('صادر شده توسط نرم‌افزار بهینه‌ساز برش لوله و پروفیل - ۱۰۰٪ آفلاین و دائمی (کیفیت Ultra HD)', width / 2, height - 35);
+  const sellerText = `مهر و امضاء فروشنده${inv.issuerName ? ` (${inv.issuerName})` : ''}`;
+  ctx.fillText(sellerText, width - 310, curY);
+  ctx.fillText('امضاء خریدار', 310, curY);
 
   canvas.toBlob(callback, 'image/png');
 }
 
 function copyInvoiceText(invoiceData) {
-  const inv = invoiceData || getCurrentInvoiceObject();
+  const inv = invoiceData ? normalizeInvoiceData(invoiceData) : getCurrentInvoiceObject(false);
   if (!inv) return;
 
-  let text = `🧾 *پیش‌فاکتور فروش و برشکاری - شماره ${inv.invoiceNo}*\n`;
+  const curr = inv.currency || 'ریال';
+  let text = `🧾 *فاکتور فروش - شماره ${inv.invoiceNo}*\n`;
   text += `📅 تاریخ: ${inv.date}\n`;
-  text += `👤 خریدار: ${inv.customerName || inv.projectName}\n`;
+  if (inv.issuerName) text += `🏪 صادرکننده: ${inv.issuerName}\n`;
+  text += `👤 خریدار: ${inv.customerName || 'مشتری محترم'}\n`;
   if (inv.customerPhone) text += `📞 شماره تماس: ${inv.customerPhone}\n`;
   text += `────────────────────\n`;
-  text += `1️⃣ لوله خام (${fmt(inv.stockLen)} میلی‌متر): *${fmt(inv.usedBranches)} شاخه* × ${fmt(inv.pricePerStock)} = *${fmt(inv.subtotalPipes)} تومان*\n`;
-  text += `2️⃣ اجرت برشکاری اره: *${fmt(inv.totalCuts)} برش* × ${fmt(inv.wagePerCut)} = *${fmt(inv.subtotalCuts)} تومان*\n`;
-  if (inv.extraFees > 0) {
-    text += `3️⃣ خدمات جانبی (${inv.extraNotes || 'متفرقه'}): *${fmt(inv.extraFees)} تومان*\n`;
+
+  if (inv.items && inv.items.length > 0) {
+    inv.items.forEach((it, idx) => {
+      text += `${(idx + 1).toLocaleString('fa-IR')}. ${it.desc || 'کالا/خدمات'}: *${formatQtyFa(it.qty)}* × ${formatMoneyFa(it.unitPrice)} = *${formatMoneyFa(it.total)} ${curr}*\n`;
+    });
+  } else {
+    text += `بدون ردیف ثبت‌شده\n`;
   }
-  if (inv.discount > 0) {
-    text += `➖ کسر تخفیف: *-${fmt(inv.discount)} تومان*\n`;
-  }
+
   text += `────────────────────\n`;
-  text += `💰 *مبلغ کل قابل پرداخت: ${fmt(inv.finalTotal)} تومان*\n`;
-  text += `🔤 *حروف:* ${inv.totalWords}\n`;
+  text += `▫️ جمع کل: ${formatMoneyFa(inv.subtotal)} ${curr}\n`;
+  if (inv.discount > 0) text += `➖ تخفیف: ${formatMoneyFa(inv.discount)} ${curr}\n`;
+  if (inv.tax > 0) text += `➕ مالیات / عوارض: ${formatMoneyFa(inv.tax)} ${curr}\n`;
+  text += `💰 *مبلغ قابل پرداخت: ${formatMoneyFa(inv.finalTotal)} ${curr}*\n`;
+  text += `🔤 *به حروف:* ${inv.totalWords}\n`;
+
+  if (inv.bankShaba || inv.bankCard || inv.bankOwner) {
+    text += `────────────────────\n`;
+    if (inv.bankShaba) text += `🏦 شماره شبا: \`${inv.bankShaba}\`\n`;
+    if (inv.bankCard) text += `💳 شماره کارت: \`${inv.bankCard}\`\n`;
+    if (inv.bankOwner) text += `👤 به نام: ${inv.bankOwner}\n`;
+  }
+  if (inv.notes) text += `📝 توضیحات: ${inv.notes}\n`;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      showToast('📋 متن پیش‌فاکتور کپی شد (آماده ارسال به مشتری)');
+      showToast('📋 متن فاکتور کپی شد (آماده ارسال به مشتری)');
     }).catch(() => {
       fallbackCopy(text);
     });
